@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RentalStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  RETURNED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  neighborhood String
+  phoneNumber  String
+  assets       Asset[]
+  rentals      Rental[]
+}
+
+model Asset {
+  id           String   @id @default(cuid())
+  ownerId      String
+  owner        User     @relation(fields: [ownerId], references: [id])
+  name         String
+  category     String
+  description  String
+  dailyRate    Int
+  imageUrl     String
+  neighborhood String
+  rentals      Rental[]
+}
+
+model Rental {
+  id         String       @id @default(cuid())
+  assetId    String
+  asset      Asset        @relation(fields: [assetId], references: [id])
+  borrowerId String
+  borrower   User         @relation(fields: [borrowerId], references: [id])
+  startDate  DateTime
+  endDate    DateTime
+  status     RentalStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+}
