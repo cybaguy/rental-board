@@ -1,24 +1,18 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg"; // ← New Adapter
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
-// 1. Set up the adapter with your connection string
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
 });
 
-// 2. Pass the adapter to the Prisma Client
 const prisma = new PrismaClient({ adapter });
 
 export const authOptions: NextAuthOptions = {
-  session: {
-    strategy: "jwt",
-  },
-  pages: {
-    signIn: "/login",
-  },
+  session: { strategy: "jwt" },
+  pages: { signIn: "/login" },
   providers: [
     CredentialsProvider({
       name: "credentials",
@@ -35,18 +29,21 @@ export const authOptions: NextAuthOptions = {
           where: { email: credentials.email },
         });
 
+        // Specific Error 1: No user found
         if (!user) {
-          throw new Error("No user found with that email");
+          throw new Error("No account found with this email. Please register.");
         }
 
+        // Specific Error 2: No password (OAuth user)
         if (!user.passwordHash) {
-          throw new Error("Account exists but has no password set");
+          throw new Error("This account was created with a different method.");
         }
 
         const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
 
+        // Specific Error 3: Wrong password
         if (!isValid) {
-          throw new Error("Invalid password");
+          throw new Error("Incorrect password. Please try again.");
         }
 
         return {
