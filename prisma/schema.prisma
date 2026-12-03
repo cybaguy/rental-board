@@ -11,20 +11,22 @@ enum RentalStatus {
   PENDING
   APPROVED
   DECLINED
+  CANCELLED
   RETURNED
 }
 
 model User {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
   name         String
-  email        String   @unique
+  email        String         @unique
   passwordHash String
   neighborhood String
   phoneNumber  String
   assets       Asset[]
-  rentals      Rental[]
+  rentals      Rental[]       @relation("BorrowerRentals")
   accounts     Account[]
   sessions     Session[]
+  notifications Notification[]
 }
 
 model Asset {
@@ -45,11 +47,21 @@ model Rental {
   assetId    String
   asset      Asset        @relation(fields: [assetId], references: [id])
   borrowerId String
-  borrower   User         @relation(fields: [borrowerId], references: [id])
+  borrower   User         @relation("BorrowerRentals", fields: [borrowerId], references: [id])
   startDate  DateTime
   endDate    DateTime
   status     RentalStatus @default(PENDING)
   createdAt  DateTime     @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 model Account {

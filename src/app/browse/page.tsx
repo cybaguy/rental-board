@@ -1,10 +1,6 @@
-import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { prisma } from "@/lib/prisma";
 import { AssetCard } from "@/components/AssetCard";
 import Link from "next/link";
-
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
-const prisma = new PrismaClient({ adapter });
 
 export default async function BrowsePage() {
   // Fetch all assets, including the owner's name
