@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { NEIGHBORHOODS, CATEGORIES } from "@/lib/constants";
 
 export default function NewAssetPage() {
   const router = useRouter();
@@ -17,11 +18,11 @@ export default function NewAssetPage() {
 
     const res = await fetch("/api/assets", {
       method: "POST",
-      body: formData, // Note: No JSON.stringify, no headers. Just raw FormData.
+      body: formData,
     });
 
     if (res.ok) {
-      router.push("/dashboard"); 
+      router.push("/dashboard");
       router.refresh();
     } else {
       const body = await res.json();
@@ -40,17 +41,25 @@ export default function NewAssetPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <input name="name" placeholder="Asset Name (e.g. Bosch Drill)" required className="w-full px-4 py-3 border rounded-lg" />
           
+          {/* Dropdown for Category */}
           <select name="category" required className="w-full px-4 py-3 border rounded-lg bg-white">
             <option value="">Select a category</option>
-            <option value="Tools">Tools</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Camping">Camping</option>
-            <option value="Other">Other</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
           </select>
 
           <textarea name="description" placeholder="Condition, accessories included, etc." required rows={3} className="w-full px-4 py-3 border rounded-lg" />
           
           <input name="dailyRate" type="number" placeholder="Daily Rate (₦)" required className="w-full px-4 py-3 border rounded-lg" />
+
+          {/* Dropdown for Neighborhood */}
+          <select name="neighborhood" required className="w-full px-4 py-3 border rounded-lg bg-white">
+            <option value="">Select your neighborhood</option>
+            {NEIGHBORHOODS.map((hood) => (
+              <option key={hood} value={hood}>{hood}</option>
+            ))}
+          </select>
 
           <input name="image" type="file" accept="image/*" required className="w-full px-4 py-3 border rounded-lg" />
           
