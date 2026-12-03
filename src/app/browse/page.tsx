@@ -1,16 +1,21 @@
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AssetCard } from "@/components/AssetCard";
 import Link from "next/link";
 
 export default async function BrowsePage() {
-  // Fetch all assets, including the owner's name
+  const session = await getServerSession(authOptions);
+
+  // If logged in, hide their own assets. If guest, show everything.
   const assets = await prisma.asset.findMany({
+    where: session?.user
+      ? { ownerId: { not: (session.user as any).id } }
+      : {},
     include: {
-      owner: {
-        select: { name: true },
-      },
+      owner: { select: { name: true } },
     },
-    orderBy: { id: "desc" }, // Newest first
+    orderBy: { id: "desc" },
   });
 
   return (
@@ -32,9 +37,6 @@ export default async function BrowsePage() {
         {assets.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-xl border border-gray-200">
             <p className="text-gray-500">No assets listed yet.</p>
-            <Link href="/dashboard/new" className="text-gray-900 font-semibold mt-2 inline-block">
-              Be the first to list an item
-            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
