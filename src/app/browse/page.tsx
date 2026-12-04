@@ -6,17 +6,32 @@ import Link from "next/link";
 
 export default async function BrowsePage() {
   const session = await getServerSession(authOptions);
+  const userId = session?.user ? (session.user as any).id : null;
 
-  // If logged in, hide their own assets. If guest, show everything.
+  // Fetch assets (hiding own if logged in)
   const assets = await prisma.asset.findMany({
-    where: session?.user
-      ? { ownerId: { not: (session.user as any).id } }
-      : {},
+    where: userId ? { ownerId: { not: userId } } : {},
     include: {
       owner: { select: { name: true } },
     },
     orderBy: { id: "desc" },
   });
+
+  // Fetch the user's active requests (one query, not N)
+  const activeRequests = userId
+    ? await prisma.rental.findMany({
+        where: {
+          borrowerId: userId,
+          status: { in: ["PENDING", "APPROVED"] },
+        },
+        select: { assetId: true, status: true },
+      })
+    : [];
+
+  // Build a Map for O(1) lookup in the card
+  const requestMap = new Map(
+    activeRequests.map((r) => [r.assetId, r.status])
+  );
 
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-8 md:px-6 md:py-12">
@@ -41,7 +56,11 @@ export default async function BrowsePage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {assets.map((asset) => (
-              <AssetCard key={asset.id} asset={asset} />
+              <AssetCard
+                key={asset.id}
+                asset={asset}
+                requestStatus={requestMap.get(asset.id)}
+              />
             ))}
           </div>
         )}

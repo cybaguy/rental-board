@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Asset, User } from "@/generated/prisma/client";
+import { Asset, User, RentalStatus } from "@/generated/prisma/client";
 
 type AssetCardProps = {
   asset: Asset & { owner?: Partial<User> };
+  requestStatus?: RentalStatus;
 };
 
-export function AssetCard({ asset }: AssetCardProps) {
+export function AssetCard({ asset, requestStatus }: AssetCardProps) {
   return (
     <Link href={`/assets/${asset.id}`} className="block group">
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm group-hover:shadow-md group-hover:border-gray-300 transition-all">
@@ -19,7 +20,7 @@ export function AssetCard({ asset }: AssetCardProps) {
             ₦{asset.dailyRate.toLocaleString()} / day
           </div>
         </div>
-        
+
         <div className="p-4">
           <h3 className="font-bold text-gray-900 text-lg leading-tight truncate">
             {asset.name}
@@ -28,9 +29,24 @@ export function AssetCard({ asset }: AssetCardProps) {
             {asset.description}
           </p>
           <div className="flex items-center justify-between text-xs text-gray-400">
-            <span className="bg-gray-100 px-2 py-1 rounded">{asset.category}</span>
+            <span className="bg-gray-100 px-2 py-1 rounded">
+              {asset.category}
+            </span>
             <span>{asset.neighborhood}</span>
           </div>
+
+          {/* Request status badge — matches availability box styling */}
+          {requestStatus === "PENDING" && (
+            <div className="mt-3 text-xs font-medium text-yellow-800 bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-md">
+              Pending request
+            </div>
+          )}
+          {requestStatus === "APPROVED" && (
+            <div className="mt-3 text-xs font-medium text-green-800 bg-green-50 border border-green-200 px-3 py-2 rounded-md">
+              Approved
+            </div>
+          )}
+
           {asset.owner && (
             <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400">
               Listed by {asset.owner.name}

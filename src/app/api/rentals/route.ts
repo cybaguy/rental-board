@@ -60,7 +60,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const approvedOverlap = await prisma.rental.count({
+    // --- OVERLAP CHECKS ---
+
+    // Check 1: Any user has an APPROVED rental for these dates
+    const approvedConflict = await prisma.rental.count({
       where: {
         assetId,
         status: "APPROVED",
@@ -68,15 +71,41 @@ export async function POST(req: Request) {
       },
     });
 
-    if (approvedOverlap > 0) {
+    if (approvedConflict > 0) {
       return NextResponse.json(
         { error: "These dates are already booked. Please pick different dates." },
         { status: 409 }
       );
     }
 
+    // Check 2: SAME USER already has an active PENDING or APPROVED request
+    // for these overlapping dates (prevents duplicate submissions)
+    const ownActiveConflict = await prisma.rental.count({
+      where: {
+        assetId,
+        borrowerId: userId,
+        status: { in: ["PENDING", "APPROVED"] },
+        AND: [{ startDate: { lte: end } }, { endDate: { gte: start } }],
+      },
+    });
+
+    if (ownActiveConflict > 0) {
+      return NextResponse.json(
+        { error: "You already have an active request for these dates." },
+        { status: 409 }
+      );
+    }
+
+    // --- CREATE RENTAL ---
+
     const rental = await prisma.rental.create({
-      data: { assetId, borrowerId: userId, startDate: start, endDate: end, status: "PENDING" },
+      data: {
+        assetId,
+        borrowerId: userId,
+        startDate: start,
+        endDate: end,
+        status: "PENDING",
+      },
     });
 
     const borrower = await prisma.user.findUnique({
