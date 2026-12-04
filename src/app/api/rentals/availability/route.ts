@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(req: Request) {
   try {
-    // Q2: Require login
     const session = await getServerSession(authOptions);
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -37,7 +36,6 @@ export async function GET(req: Request) {
       );
     }
 
-    // Overlap logic: (existing.start <= new.end) AND (existing.end >= new.start)
     const overlapFilter = {
       assetId,
       AND: [

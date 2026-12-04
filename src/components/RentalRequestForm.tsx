@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+
+type Availability = {
+  status: "available" | "pending" | "booked";
+  message: string;
+  pendingCount: number;
+  bookedCount: number;
+} | null;
 
 export function RentalRequestForm({
   assetId,
@@ -15,6 +22,9 @@ export function RentalRequestForm({
   const [endDate, setEndDate] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [availability, setAvailability] = useState<Availability>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState("");
 
   const totalDays =
     startDate && endDate
@@ -27,24 +37,81 @@ export function RentalRequestForm({
         )
       : 0;
 
+  // Debounced availability check
+  useEffect(() => {
+    if (!startDate || !endDate || totalDays <= 0) {
+      setAvailability(null);
+      setCheckError("");
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setChecking(true);
+      setCheckError("");
+      try {
+        const res = await fetch(
+          `/api/rentals/availability?assetId=${assetId}&start=${startDate}&end=${endDate}`
+        );
+
+        // 🔍 Defensive: log status, handle non-JSON
+        if (!res.ok) {
+          if (res.status === 401) {
+            setCheckError("Please log in to check availability.");
+          } else {
+            setCheckError("Could not check availability.");
+          }
+          setAvailability(null);
+          return;
+        }
+
+        const data = await res.json();
+        setAvailability(data);
+      } catch (err) {
+        console.error("Availability fetch failed:", err);
+        setCheckError("Network error while checking availability.");
+        setAvailability(null);
+      } finally {
+        setChecking(false);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [assetId, startDate, endDate, totalDays]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    const res = await fetch("/api/rentals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ assetId, startDate, endDate }),
-    });
+    try {
+      const res = await fetch("/api/rentals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assetId, startDate, endDate }),
+      });
 
-    const data = await res.json();
+      // 🔍 Defensive: check content-type before parsing
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!contentType.includes("application/json")) {
+        setError(
+          `Server error (${res.status}). The rental endpoint may not be built yet.`
+        );
+        setLoading(false);
+        return;
+      }
 
-    if (res.ok) {
-      router.push("/my-rentals");
-      router.refresh();
-    } else {
-      setError(data.error || "Something went wrong");
+      const data = await res.json();
+
+      if (res.ok) {
+        router.push("/my-rentals");
+        router.refresh();
+      } else {
+        setError(data.error || "Something went wrong");
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error("Rental submit failed:", err);
+      setError("Network error — please try again.");
       setLoading(false);
     }
   }
@@ -97,6 +164,35 @@ export function RentalRequestForm({
           <strong className="text-gray-900">
             ₦{(totalDays * dailyRate).toLocaleString()}
           </strong>
+        </div>
+      )}
+
+      {/* Availability states */}
+      {checking && (
+        <div className="text-sm text-gray-400">Checking availability...</div>
+      )}
+
+      {checkError && (
+        <div className="bg-gray-50 text-gray-700 p-3 rounded-lg text-sm">
+          {checkError}
+        </div>
+      )}
+
+      {availability && availability.status === "available" && (
+        <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm">
+          ✓ These dates are available
+        </div>
+      )}
+
+      {availability && availability.status === "pending" && (
+        <div className="bg-yellow-50 text-yellow-800 p-3 rounded-lg text-sm">
+          ⚠ {availability.message}
+        </div>
+      )}
+
+      {availability && availability.status === "booked" && (
+        <div className="bg-red-50 text-red-700 p-3 rounded-lg text-sm">
+          ⚠ {availability.message}
         </div>
       )}
 
