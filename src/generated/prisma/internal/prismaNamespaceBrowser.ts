@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Asset: 'Asset',
   Rental: 'Rental',
+  Notification: 'Notification',
   Account: 'Account',
   Session: 'Session'
 } as const
@@ -111,6 +112,18 @@ export const RentalScalarFieldEnum = {
 } as const
 
 export type RentalScalarFieldEnum = (typeof RentalScalarFieldEnum)[keyof typeof RentalScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  message: 'message',
+  link: 'link',
+  read: 'read',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {

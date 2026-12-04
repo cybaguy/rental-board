@@ -33,6 +33,11 @@ export type Asset = Prisma.AssetModel
  */
 export type Rental = Prisma.RentalModel
 /**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model Account
  * 
  */

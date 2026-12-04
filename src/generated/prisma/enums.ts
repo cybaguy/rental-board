@@ -13,6 +13,7 @@ export const RentalStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
   DECLINED: 'DECLINED',
+  CANCELLED: 'CANCELLED',
   RETURNED: 'RETURNED'
 } as const
 
