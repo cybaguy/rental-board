@@ -5,15 +5,11 @@ import { useRouter } from "next/navigation";
 
 export function CancelRentalButton({ rentalId }: { rentalId: string }) {
   const router = useRouter();
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleCancel() {
-    // Q3: confirmation dialog
-    if (!confirm("Cancel this rental request? This cannot be undone.")) {
-      return;
-    }
-
+  async function handleConfirm() {
     setLoading(true);
     setError("");
 
@@ -32,7 +28,8 @@ export function CancelRentalButton({ rentalId }: { rentalId: string }) {
       const data = await res.json();
 
       if (res.ok) {
-        router.refresh(); // Re-fetch the server component
+        setShowConfirm(false);
+        router.refresh();
       } else {
         setError(data.error || "Failed to cancel");
         setLoading(false);
@@ -44,15 +41,54 @@ export function CancelRentalButton({ rentalId }: { rentalId: string }) {
   }
 
   return (
-    <div>
+    <>
       <button
-        onClick={handleCancel}
-        disabled={loading}
-        className="text-xs font-medium text-red-600 hover:text-red-800 disabled:opacity-50"
+        onClick={() => setShowConfirm(true)}
+        className="text-xs font-medium text-red-600 hover:text-red-800"
       >
-        {loading ? "Cancelling..." : "Cancel request"}
+        Cancel request
       </button>
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
-    </div>
+
+      {showConfirm && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => !loading && setShowConfirm(false)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-bold text-gray-900 text-lg mb-2">
+              Cancel this request?
+            </h3>
+            <p className="text-sm text-gray-600 mb-6">
+              This action cannot be undone. The owner will no longer see your
+              request.
+            </p>
+
+            {error && (
+              <p className="text-xs text-red-600 mb-4">{error}</p>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowConfirm(false)}
+                disabled={loading}
+                className="flex-1 px-4 py-2.5 rounded-lg border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 disabled:opacity-50"
+              >
+                Keep it
+              </button>
+              <button
+                onClick={handleConfirm}
+                disabled={loading}
+                className="flex-1 px-4 py-2.5 rounded-lg bg-red-600 text-white font-medium hover:bg-red-700 disabled:opacity-50"
+              >
+                {loading ? "Cancelling..." : "Yes, cancel"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
