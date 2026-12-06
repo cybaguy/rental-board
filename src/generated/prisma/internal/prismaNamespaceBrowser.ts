@@ -108,6 +108,8 @@ export const RentalScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   status: 'status',
+  cancelledBy: 'cancelledBy',
+  cancellationReason: 'cancellationReason',
   createdAt: 'createdAt'
 } as const
 

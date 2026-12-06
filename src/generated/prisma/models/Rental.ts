@@ -31,6 +31,8 @@ export type RentalMinAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   status: $Enums.RentalStatus | null
+  cancelledBy: string | null
+  cancellationReason: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +43,8 @@ export type RentalMaxAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   status: $Enums.RentalStatus | null
+  cancelledBy: string | null
+  cancellationReason: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +55,8 @@ export type RentalCountAggregateOutputType = {
   startDate: number
   endDate: number
   status: number
+  cancelledBy: number
+  cancellationReason: number
   createdAt: number
   _all: number
 }
@@ -63,6 +69,8 @@ export type RentalMinAggregateInputType = {
   startDate?: true
   endDate?: true
   status?: true
+  cancelledBy?: true
+  cancellationReason?: true
   createdAt?: true
 }
 
@@ -73,6 +81,8 @@ export type RentalMaxAggregateInputType = {
   startDate?: true
   endDate?: true
   status?: true
+  cancelledBy?: true
+  cancellationReason?: true
   createdAt?: true
 }
 
@@ -83,6 +93,8 @@ export type RentalCountAggregateInputType = {
   startDate?: true
   endDate?: true
   status?: true
+  cancelledBy?: true
+  cancellationReason?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +178,8 @@ export type RentalGroupByOutputType = {
   startDate: Date
   endDate: Date
   status: $Enums.RentalStatus
+  cancelledBy: string | null
+  cancellationReason: string | null
   createdAt: Date
   _count: RentalCountAggregateOutputType | null
   _min: RentalMinAggregateOutputType | null
@@ -197,6 +211,8 @@ export type RentalWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   status?: Prisma.EnumRentalStatusFilter<"Rental"> | $Enums.RentalStatus
+  cancelledBy?: Prisma.StringNullableFilter<"Rental"> | string | null
+  cancellationReason?: Prisma.StringNullableFilter<"Rental"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Rental"> | Date | string
   asset?: Prisma.XOR<Prisma.AssetScalarRelationFilter, Prisma.AssetWhereInput>
   borrower?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -209,6 +225,8 @@ export type RentalOrderByWithRelationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   asset?: Prisma.AssetOrderByWithRelationInput
   borrower?: Prisma.UserOrderByWithRelationInput
@@ -224,6 +242,8 @@ export type RentalWhereUniqueInput = Prisma.AtLeast<{
   startDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   status?: Prisma.EnumRentalStatusFilter<"Rental"> | $Enums.RentalStatus
+  cancelledBy?: Prisma.StringNullableFilter<"Rental"> | string | null
+  cancellationReason?: Prisma.StringNullableFilter<"Rental"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Rental"> | Date | string
   asset?: Prisma.XOR<Prisma.AssetScalarRelationFilter, Prisma.AssetWhereInput>
   borrower?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -236,6 +256,8 @@ export type RentalOrderByWithAggregationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.RentalCountOrderByAggregateInput
   _max?: Prisma.RentalMaxOrderByAggregateInput
@@ -252,6 +274,8 @@ export type RentalScalarWhereWithAggregatesInput = {
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Rental"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Rental"> | Date | string
   status?: Prisma.EnumRentalStatusWithAggregatesFilter<"Rental"> | $Enums.RentalStatus
+  cancelledBy?: Prisma.StringNullableWithAggregatesFilter<"Rental"> | string | null
+  cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"Rental"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Rental"> | Date | string
 }
 
@@ -260,6 +284,8 @@ export type RentalCreateInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
   asset: Prisma.AssetCreateNestedOneWithoutRentalsInput
   borrower: Prisma.UserCreateNestedOneWithoutRentalsInput
@@ -272,6 +298,8 @@ export type RentalUncheckedCreateInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -280,6 +308,8 @@ export type RentalUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asset?: Prisma.AssetUpdateOneRequiredWithoutRentalsNestedInput
   borrower?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
@@ -292,6 +322,8 @@ export type RentalUncheckedUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -302,6 +334,8 @@ export type RentalCreateManyInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -310,6 +344,8 @@ export type RentalUpdateManyMutationInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -320,6 +356,8 @@ export type RentalUncheckedUpdateManyInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +378,8 @@ export type RentalCountOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -350,6 +390,8 @@ export type RentalMaxOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -360,6 +402,8 @@ export type RentalMinOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  cancellationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -455,11 +499,17 @@ export type EnumRentalStatusFieldUpdateOperationsInput = {
   set?: $Enums.RentalStatus
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type RentalCreateWithoutBorrowerInput = {
   id?: string
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
   asset: Prisma.AssetCreateNestedOneWithoutRentalsInput
 }
@@ -470,6 +520,8 @@ export type RentalUncheckedCreateWithoutBorrowerInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -509,6 +561,8 @@ export type RentalScalarWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Rental"> | Date | string
   status?: Prisma.EnumRentalStatusFilter<"Rental"> | $Enums.RentalStatus
+  cancelledBy?: Prisma.StringNullableFilter<"Rental"> | string | null
+  cancellationReason?: Prisma.StringNullableFilter<"Rental"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Rental"> | Date | string
 }
 
@@ -517,6 +571,8 @@ export type RentalCreateWithoutAssetInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
   borrower: Prisma.UserCreateNestedOneWithoutRentalsInput
 }
@@ -527,6 +583,8 @@ export type RentalUncheckedCreateWithoutAssetInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -562,6 +620,8 @@ export type RentalCreateManyBorrowerInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -570,6 +630,8 @@ export type RentalUpdateWithoutBorrowerInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asset?: Prisma.AssetUpdateOneRequiredWithoutRentalsNestedInput
 }
@@ -580,6 +642,8 @@ export type RentalUncheckedUpdateWithoutBorrowerInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -589,6 +653,8 @@ export type RentalUncheckedUpdateManyWithoutBorrowerInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -598,6 +664,8 @@ export type RentalCreateManyAssetInput = {
   startDate: Date | string
   endDate: Date | string
   status?: $Enums.RentalStatus
+  cancelledBy?: string | null
+  cancellationReason?: string | null
   createdAt?: Date | string
 }
 
@@ -606,6 +674,8 @@ export type RentalUpdateWithoutAssetInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   borrower?: Prisma.UserUpdateOneRequiredWithoutRentalsNestedInput
 }
@@ -616,6 +686,8 @@ export type RentalUncheckedUpdateWithoutAssetInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -625,6 +697,8 @@ export type RentalUncheckedUpdateManyWithoutAssetInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumRentalStatusFieldUpdateOperationsInput | $Enums.RentalStatus
+  cancelledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -637,6 +711,8 @@ export type RentalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   startDate?: boolean
   endDate?: boolean
   status?: boolean
+  cancelledBy?: boolean
+  cancellationReason?: boolean
   createdAt?: boolean
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   borrower?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -649,6 +725,8 @@ export type RentalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   startDate?: boolean
   endDate?: boolean
   status?: boolean
+  cancelledBy?: boolean
+  cancellationReason?: boolean
   createdAt?: boolean
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   borrower?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -661,6 +739,8 @@ export type RentalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   startDate?: boolean
   endDate?: boolean
   status?: boolean
+  cancelledBy?: boolean
+  cancellationReason?: boolean
   createdAt?: boolean
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   borrower?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -673,10 +753,12 @@ export type RentalSelectScalar = {
   startDate?: boolean
   endDate?: boolean
   status?: boolean
+  cancelledBy?: boolean
+  cancellationReason?: boolean
   createdAt?: boolean
 }
 
-export type RentalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "assetId" | "borrowerId" | "startDate" | "endDate" | "status" | "createdAt", ExtArgs["result"]["rental"]>
+export type RentalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "assetId" | "borrowerId" | "startDate" | "endDate" | "status" | "cancelledBy" | "cancellationReason" | "createdAt", ExtArgs["result"]["rental"]>
 export type RentalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   borrower?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -703,6 +785,8 @@ export type $RentalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     startDate: Date
     endDate: Date
     status: $Enums.RentalStatus
+    cancelledBy: string | null
+    cancellationReason: string | null
     createdAt: Date
   }, ExtArgs["result"]["rental"]>
   composites: {}
@@ -1135,6 +1219,8 @@ export interface RentalFieldRefs {
   readonly startDate: Prisma.FieldRef<"Rental", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Rental", 'DateTime'>
   readonly status: Prisma.FieldRef<"Rental", 'RentalStatus'>
+  readonly cancelledBy: Prisma.FieldRef<"Rental", 'String'>
+  readonly cancellationReason: Prisma.FieldRef<"Rental", 'String'>
   readonly createdAt: Prisma.FieldRef<"Rental", 'DateTime'>
 }
     

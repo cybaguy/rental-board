@@ -43,15 +43,17 @@ model Asset {
 }
 
 model Rental {
-  id         String       @id @default(cuid())
-  assetId    String
-  asset      Asset        @relation(fields: [assetId], references: [id])
-  borrowerId String
-  borrower   User         @relation("BorrowerRentals", fields: [borrowerId], references: [id])
-  startDate  DateTime
-  endDate    DateTime
-  status     RentalStatus @default(PENDING)
-  createdAt  DateTime     @default(now())
+  id                 String       @id @default(cuid())
+  assetId            String
+  asset              Asset        @relation(fields: [assetId], references: [id])
+  borrowerId         String
+  borrower           User         @relation("BorrowerRentals", fields: [borrowerId], references: [id])
+  startDate          DateTime
+  endDate            DateTime
+  status             RentalStatus @default(PENDING)
+  cancelledBy        String?
+  cancellationReason String?
+  createdAt          DateTime     @default(now())
 }
 
 model Notification {
