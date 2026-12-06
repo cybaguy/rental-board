@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { Asset, User, RentalStatus } from "@/generated/prisma/client";
+import { TrustBadge } from "@/components/TrustBadge";
 
 type AssetCardProps = {
   asset: Asset & { owner?: Partial<User> };
   requestStatus?: RentalStatus;
+  ownerStats?: { completed: number; total: number };
 };
 
-export function AssetCard({ asset, requestStatus }: AssetCardProps) {
+export function AssetCard({
+  asset,
+  requestStatus,
+  ownerStats,
+}: AssetCardProps) {
   return (
     <Link href={`/assets/${asset.id}`} className="block group">
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm group-hover:shadow-md group-hover:border-gray-300 transition-all">
@@ -35,7 +41,6 @@ export function AssetCard({ asset, requestStatus }: AssetCardProps) {
             <span>{asset.neighborhood}</span>
           </div>
 
-          {/* Request status badge — matches availability box styling */}
           {requestStatus === "PENDING" && (
             <div className="mt-3 text-xs font-medium text-yellow-800 bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-md">
               Pending request
@@ -48,8 +53,11 @@ export function AssetCard({ asset, requestStatus }: AssetCardProps) {
           )}
 
           {asset.owner && (
-            <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-400">
-              Listed by {asset.owner.name}
+            <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs text-gray-400">
+                Listed by {asset.owner.name}
+              </span>
+              {ownerStats && <TrustBadge stats={ownerStats} />}
             </div>
           )}
         </div>

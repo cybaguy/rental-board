@@ -8,7 +8,6 @@ export default async function BrowsePage() {
   const session = await getServerSession(authOptions);
   const userId = session?.user ? (session.user as any).id : null;
 
-  // Fetch assets (hiding own if logged in)
   const assets = await prisma.asset.findMany({
     where: userId ? { ownerId: { not: userId } } : {},
     include: {
@@ -17,7 +16,6 @@ export default async function BrowsePage() {
     orderBy: { id: "desc" },
   });
 
-  // Fetch the user's active requests (one query, not N)
   const activeRequests = userId
     ? await prisma.rental.findMany({
         where: {
@@ -28,10 +26,45 @@ export default async function BrowsePage() {
       })
     : [];
 
-  // Build a Map for O(1) lookup in the card
   const requestMap = new Map(
     activeRequests.map((r) => [r.assetId, r.status])
   );
+
+  // Compute per-owner trust stats
+  const ownerIds = assets.map((a) => a.ownerId);
+  const uniqueOwnerIds = [...new Set(ownerIds)];
+
+  const ownerStats = new Map<string, { completed: number; total: number }>();
+
+  if (uniqueOwnerIds.length > 0) {
+    const allRelevantRentals = await prisma.rental.findMany({
+      where: {
+        OR: [
+          { asset: { ownerId: { in: uniqueOwnerIds } } },
+          { borrowerId: { in: uniqueOwnerIds } },
+        ],
+        status: { in: ["RETURNED", "CANCELLED", "DECLINED"] },
+      },
+      select: {
+        status: true,
+        borrowerId: true,
+        asset: { select: { ownerId: true } },
+      },
+    });
+
+    for (const r of allRelevantRentals) {
+      const parties = [r.asset.ownerId, r.borrowerId];
+      for (const partyId of parties) {
+        if (!uniqueOwnerIds.includes(partyId)) continue;
+        if (!ownerStats.has(partyId)) {
+          ownerStats.set(partyId, { completed: 0, total: 0 });
+        }
+        const stats = ownerStats.get(partyId)!;
+        stats.total++;
+        if (r.status === "RETURNED") stats.completed++;
+      }
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-8 md:px-6 md:py-12">
@@ -60,6 +93,9 @@ export default async function BrowsePage() {
                 key={asset.id}
                 asset={asset}
                 requestStatus={requestMap.get(asset.id)}
+                ownerStats={
+                  ownerStats.get(asset.ownerId) ?? { completed: 0, total: 0 }
+                }
               />
             ))}
           </div>
