@@ -1,0 +1,71 @@
+"use client";
+
+import { useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
+import Link from "next/link";
+
+export function Header() {
+  const { data: session, status } = useSession();
+
+  return (
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+        <Link href="/" className="font-bold text-gray-900 text-lg">
+          Rental Board
+        </Link>
+
+        <nav className="flex items-center gap-4">
+          <Link
+            href="/browse"
+            className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+          >
+            Browse
+          </Link>
+
+          {status === "loading" ? (
+            <span className="text-sm text-gray-400">...</span>
+          ) : session?.user ? (
+            <>
+              <Link
+                href="/my-rentals"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+              >
+                My Rentals
+              </Link>
+              <Link
+                href="/dashboard"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Dashboard
+              </Link>
+              <span className="text-sm text-gray-400 hidden sm:inline">
+                {session.user.name}
+              </span>
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                className="text-sm bg-gray-900 text-white px-4 py-1.5 rounded-lg font-medium hover:bg-gray-700"
+              >
+                Register
+              </Link>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
