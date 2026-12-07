@@ -1,8 +1,8 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-import { signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function Header() {
   const { data: session, status } = useSession();
@@ -38,6 +38,7 @@ export function Header() {
               >
                 Dashboard
               </Link>
+              <NotificationBell />
               <span className="text-sm text-gray-400 hidden sm:inline">
                 {session.user.name}
               </span>
