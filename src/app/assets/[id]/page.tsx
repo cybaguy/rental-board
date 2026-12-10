@@ -23,6 +23,8 @@ export default async function AssetDetailPage({
   });
 
   if (!asset) notFound();
+    // Clean the image array to remove any empty/null strings that break the layout
+    const validImages = (asset.imageUrls || []).filter(url => url && url.trim() !== "");
 
   // Prevent viewing delisted items unless you are the owner
   const isOwner = session?.user && (session.user as any).id === asset.ownerId;
@@ -74,19 +76,19 @@ export default async function AssetDetailPage({
         {/* Dynamic Image Gallery */}
         <div className="flex flex-col md:flex-row gap-2 mb-8 h-[300px] md:h-[500px]">
           {/* Main Image */}
-          <div className={`relative overflow-hidden bg-gray-100 ${asset.imageUrls.length === 1 ? 'w-full rounded-2xl' : 'w-full md:w-2/3 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none'}`}>
-            <img src={asset.imageUrls[0]} alt={asset.name} className="object-cover w-full h-full" />
+          <div className={`relative overflow-hidden bg-gray-100 ${validImages.length <= 1 ? 'w-full rounded-2xl' : 'w-full md:w-2/3 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none'}`}>
+            <img src={validImages[0] || "/placeholder.svg"} alt={asset.name} className="object-cover w-full h-full" />
           </div>
           
           {/* Side Images (Only if 2 or 3 images) */}
-          {asset.imageUrls.length > 1 && (
+          {validImages.length > 1 && (
             <div className="hidden md:flex flex-col w-1/3 gap-2 h-full">
-              <div className={`w-full overflow-hidden bg-gray-100 ${asset.imageUrls.length === 2 ? 'h-full rounded-r-2xl' : 'h-1/2 rounded-tr-2xl'}`}>
-                <img src={asset.imageUrls[1]} alt={asset.name} className="object-cover w-full h-full" />
+              <div className={`w-full overflow-hidden bg-gray-100 ${validImages.length === 2 ? 'h-full rounded-r-2xl' : 'h-1/2 rounded-tr-2xl'}`}>
+                <img src={validImages[1] || "/placeholder.svg"} alt={asset.name} className="object-cover w-full h-full" />
               </div>
-              {asset.imageUrls.length === 3 && (
+              {validImages.length === 3 && (
                 <div className="h-1/2 w-full overflow-hidden rounded-br-2xl bg-gray-100">
-                  <img src={asset.imageUrls[2]} alt={asset.name} className="object-cover w-full h-full" />
+                  <img src={validImages[2] || "/placeholder.svg"} alt={asset.name} className="object-cover w-full h-full" />
                 </div>
               )}
             </div>

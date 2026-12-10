@@ -39,12 +39,23 @@ export async function POST(req: Request) {
     const imageUrls: string[] = [];
 
     for (const image of images) {
+      // Skip if the file is invalid (no name or zero size)
+      if (!image.name || image.name.trim() === "" || image.size === 0) {
+        console.error("Skipping invalid file");
+        continue;
+      }
+
       const bytes = await image.arrayBuffer();
       const buffer = Buffer.from(bytes);
       const uniqueFilename = `${Date.now()}-${image.name.replace(/\s/g, "-")}`;
       const filePath = path.join(uploadDir, uniqueFilename);
       await writeFile(filePath, buffer);
       imageUrls.push(`/uploads/${uniqueFilename}`);
+    }
+
+    // If after processing, we have no valid images, reject the request
+    if (imageUrls.length === 0) {
+      return NextResponse.json({ error: "No valid images were processed" }, { status: 400 });
     }
 
     const asset = await prisma.asset.create({

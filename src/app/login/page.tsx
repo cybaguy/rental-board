@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -26,21 +29,28 @@ export default function LoginPage() {
     });
 
     if (res?.error) {
-      // NextAuth passes the exact message we threw in auth.ts
-      setError(res.error); 
+      setError(res.error);
       setLoading(false);
     } else {
-      router.push("/");
+      router.push(callbackUrl);
       router.refresh();
     }
   }
 
   return (
-    <main className="min-h-screen bg-[#faf9f6] flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Welcome back</h1>
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl overflow-hidden p-8 sm:p-10 relative">
+        
+        {/* Close Button (like a modal) */}
+        <Link 
+          href="/" 
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-2"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </Link>
 
-        {/* Display the specific error here */}
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">Log in with email</h1>
+
         {error && (
           <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4">
             {error}
@@ -48,37 +58,52 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            required
-            className="w-full px-4 py-3 border rounded-lg"
-          />
-          <input
-            name="password"
-            type="password"
-            placeholder="Password"
-            required
-            className="w-full px-4 py-3 border rounded-lg"
-          />
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              required
+              className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-shadow"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">Password</label>
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+              className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-shadow"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 disabled:opacity-50"
+            className="w-full bg-[#583cfb] hover:bg-[#472fc7] text-white py-3.5 rounded-lg font-bold shadow-md transition-colors disabled:opacity-50 mt-2"
           >
-            {loading ? "Logging in..." : "Log in"}
+            {loading ? "Logging in..." : "Continue"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link href="/register" className="text-gray-900 font-semibold">
-            Register
-          </Link>
-        </p>
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-600">
+            Don't have an account?{" "}
+            <Link href="/register" className="text-[#583cfb] font-bold hover:underline">
+              Sign up
+            </Link>
+          </p>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-gray-100 text-center">
+          <p className="text-xs text-gray-500">
+            By logging in, you agree to Rental Board's terms of service and privacy policy.
+          </p>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
