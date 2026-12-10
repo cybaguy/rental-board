@@ -23,8 +23,8 @@ export default async function AssetDetailPage({
   });
 
   if (!asset) notFound();
-    // Clean the image array to remove any empty/null strings that break the layout
-    const validImages = (asset.imageUrls || []).filter(url => url && url.trim() !== "");
+  // Clean the image array to remove any empty/null strings that break the layout
+  const validImages = (asset.imageUrls || []).filter(url => url && url.trim() !== "");
 
   // Prevent viewing delisted items unless you are the owner
   const isOwner = session?.user && (session.user as any).id === asset.ownerId;
@@ -68,9 +68,12 @@ export default async function AssetDetailPage({
   return (
     <div className="min-h-screen bg-white text-gray-900 pb-24">
       <main className="max-w-[1280px] mx-auto px-6 py-8">
-        
-        <Link href="/browse" className="text-sm font-semibold text-gray-500 hover:text-gray-900 mb-6 inline-flex items-center gap-1">
-          ← Back to Browse
+
+        <Link
+          href={isOwner ? "/dashboard" : "/browse"}
+          className="text-sm font-semibold text-gray-500 hover:text-gray-900 mb-6 inline-flex items-center gap-1"
+        >
+          ← Back to {isOwner ? "Dashboard" : "Browse"}
         </Link>
 
         {/* Dynamic Image Gallery */}
@@ -79,7 +82,7 @@ export default async function AssetDetailPage({
           <div className={`relative overflow-hidden bg-gray-100 ${validImages.length <= 1 ? 'w-full rounded-2xl' : 'w-full md:w-2/3 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none'}`}>
             <img src={validImages[0] || "/placeholder.svg"} alt={asset.name} className="object-cover w-full h-full" />
           </div>
-          
+
           {/* Side Images (Only if 2 or 3 images) */}
           {validImages.length > 1 && (
             <div className="hidden md:flex flex-col w-1/3 gap-2 h-full">
@@ -96,13 +99,13 @@ export default async function AssetDetailPage({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
+
           {/* LEFT COLUMN: Details */}
           <div className="lg:col-span-7">
-            
+
             <div className="mb-6">
               <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">{asset.name}</h1>
-              
+
               <div className="flex items-center gap-3 text-sm text-gray-600 mb-4">
                 <span className="font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded-md">{asset.category}</span>
                 <span className="text-gray-400">•</span>
@@ -141,7 +144,7 @@ export default async function AssetDetailPage({
           {/* RIGHT COLUMN: Booking Card */}
           <div className="lg:col-span-5">
             <div className="sticky top-24 bg-white rounded-2xl border border-gray-200 shadow-[0_6px_16px_rgba(0,0,0,0.12)] p-6">
-              
+
               <div className="flex items-baseline gap-2 mb-6">
                 <span className="text-3xl font-extrabold text-gray-900">₦{asset.dailyRate.toLocaleString()}</span>
                 <span className="text-gray-500 font-medium">/ day</span>
@@ -157,8 +160,8 @@ export default async function AssetDetailPage({
               ) : !isLoggedIn ? (
                 <div className="bg-gray-50 border border-gray-200 p-6 rounded-xl text-center">
                   <p className="text-sm text-gray-600 mb-4 font-medium">You need to be logged in to request this item.</p>
-                  <Link 
-                    href={`/login?callbackUrl=/assets/${asset.id}`} 
+                  <Link
+                    href={`/login?callbackUrl=/assets/${asset.id}`}
                     className="block w-full bg-[#583cfb] text-white py-3 rounded-lg font-bold hover:bg-[#472fc7] transition-colors"
                   >
                     Log in to Book

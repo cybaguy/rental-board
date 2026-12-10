@@ -18,7 +18,7 @@ export function AssetCard({
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm group-hover:shadow-md group-hover:border-gray-300 transition-all">
         <div className="relative h-48 w-full bg-gray-100 overflow-hidden">
           <img
-            src={asset.imageUrl}
+            src={asset.imageUrls[0]}
             alt={asset.name}
             className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
           />

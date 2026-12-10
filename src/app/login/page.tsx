@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
-  
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,13 +40,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl overflow-hidden p-8 sm:p-10 relative">
-        
-        {/* Close Button (like a modal) */}
-        <Link 
-          href="/" 
+        <Link
+          href="/"
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-2"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </Link>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Log in with email</h1>
@@ -97,13 +97,19 @@ export default function LoginPage() {
             </Link>
           </p>
         </div>
-
-        <div className="mt-8 pt-6 border-t border-gray-100 text-center">
-          <p className="text-xs text-gray-500">
-            By logging in, you agree to Rental Board's terms of service and privacy policy.
-          </p>
-        </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <p className="text-gray-500">Loading...</p>
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }
