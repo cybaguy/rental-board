@@ -37,7 +37,7 @@ model Asset {
   category     String
   description  String
   dailyRate    Int
-  imageUrl     String
+  imageUrls     String[]
   neighborhood String
   rentals      Rental[]
 }

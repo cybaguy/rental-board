@@ -94,7 +94,7 @@ export const AssetScalarFieldEnum = {
   category: 'category',
   description: 'description',
   dailyRate: 'dailyRate',
-  imageUrl: 'imageUrl',
+  imageUrls: 'imageUrls',
   neighborhood: 'neighborhood'
 } as const
 

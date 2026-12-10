@@ -60,7 +60,7 @@ export default async function AssetDetailPage({
         {/* Single Large Image */}
         <div className="w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl bg-gray-100 mb-8">
           <img
-            src={asset.imageUrl}
+            src={asset.imageUrls[0]}
             alt={asset.name}
             className="object-cover w-full h-full"
           />

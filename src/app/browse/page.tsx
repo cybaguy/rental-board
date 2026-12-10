@@ -129,7 +129,7 @@ export default async function BrowsePage({
                   
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-gray-100 mb-3">
                     <img
-                      src={asset.imageUrl}
+                      src={asset.imageUrls[0]}
                       alt={asset.name}
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                     />

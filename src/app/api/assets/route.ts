@@ -19,29 +19,33 @@ export async function POST(req: Request) {
     const description = formData.get("description") as string;
     const dailyRate = parseInt(formData.get("dailyRate") as string);
     const neighborhood = formData.get("neighborhood") as string;
-    const image = formData.get("image") as File;
+    const images = formData.getAll("images") as File[];
 
-    if (!name || !category || !description || !dailyRate || !neighborhood || !image) {
+    if (!name || !category || !description || !dailyRate || !neighborhood || images.length === 0) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
-    // Backend Validation
-    if (!NEIGHBORHOODS.includes(neighborhood)) {
-      return NextResponse.json({ error: "Invalid neighborhood" }, { status: 400 });
-    }
-    if (!CATEGORIES.includes(category)) {
-      return NextResponse.json({ error: "Invalid category" }, { status: 400 });
+    if (images.length > 3) {
+      return NextResponse.json({ error: "Maximum 3 images allowed" }, { status: 400 });
     }
 
-    const bytes = await image.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    if (!NEIGHBORHOODS.includes(neighborhood) || !CATEGORIES.includes(category)) {
+      return NextResponse.json({ error: "Invalid category or neighborhood" }, { status: 400 });
+    }
 
     const uploadDir = path.join(process.cwd(), "public/uploads");
     await mkdir(uploadDir, { recursive: true });
-    
-    const uniqueFilename = `${Date.now()}-${image.name.replace(/\s/g, "-")}`;
-    const filePath = path.join(uploadDir, uniqueFilename);
-    await writeFile(filePath, buffer);
+
+    const imageUrls: string[] = [];
+
+    for (const image of images) {
+      const bytes = await image.arrayBuffer();
+      const buffer = Buffer.from(bytes);
+      const uniqueFilename = `${Date.now()}-${image.name.replace(/\s/g, "-")}`;
+      const filePath = path.join(uploadDir, uniqueFilename);
+      await writeFile(filePath, buffer);
+      imageUrls.push(`/uploads/${uniqueFilename}`);
+    }
 
     const asset = await prisma.asset.create({
       data: {
@@ -50,8 +54,8 @@ export async function POST(req: Request) {
         category,
         description,
         dailyRate,
-        imageUrl: `/uploads/${uniqueFilename}`,
-        neighborhood, // Now using the validated dropdown value!
+        imageUrls, // Now an array
+        neighborhood,
       },
     });
 
