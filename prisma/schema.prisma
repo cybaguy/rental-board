@@ -37,8 +37,9 @@ model Asset {
   category     String
   description  String
   dailyRate    Int
-  imageUrls     String[]
+  imageUrls    String[]
   neighborhood String
+  isActive     Boolean  @default(true)  // <-- ADD THIS
   rentals      Rental[]
 }
 

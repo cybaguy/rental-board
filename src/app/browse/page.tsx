@@ -14,7 +14,9 @@ export default async function BrowsePage({
   const userId = session?.user ? (session.user as any).id : null;
   const params = await searchParams;
 
-  const query: any = {};
+  const query: any = {
+    isActive: true,
+  };
   if (userId) query.ownerId = { not: userId };
   if (params.q) {
     query.OR = [

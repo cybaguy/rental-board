@@ -24,8 +24,22 @@ export default async function AssetDetailPage({
 
   if (!asset) notFound();
 
+  // Prevent viewing delisted items unless you are the owner
   const isOwner = session?.user && (session.user as any).id === asset.ownerId;
   const isLoggedIn = !!session?.user;
+
+  if (!asset.isActive && !isOwner) {
+    // Redirect or show a "no longer available" message
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center text-center px-4">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Listing Not Available</h1>
+        <p className="text-gray-500 mb-6">This item has been delisted by the owner.</p>
+        <Link href="/browse" className="bg-[#583cfb] text-white px-6 py-3 rounded-xl font-bold hover:bg-[#472fc7]">
+          Browse other items
+        </Link>
+      </div>
+    );
+  }
 
   // Fetch owner trust stats
   const ownerStatsRaw = await prisma.rental.findMany({
@@ -57,13 +71,26 @@ export default async function AssetDetailPage({
           ← Back to Browse
         </Link>
 
-        {/* Single Large Image */}
-        <div className="w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl bg-gray-100 mb-8">
-          <img
-            src={asset.imageUrls[0]}
-            alt={asset.name}
-            className="object-cover w-full h-full"
-          />
+        {/* Dynamic Image Gallery */}
+        <div className="flex flex-col md:flex-row gap-2 mb-8 h-[300px] md:h-[500px]">
+          {/* Main Image */}
+          <div className={`relative overflow-hidden bg-gray-100 ${asset.imageUrls.length === 1 ? 'w-full rounded-2xl' : 'w-full md:w-2/3 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none'}`}>
+            <img src={asset.imageUrls[0]} alt={asset.name} className="object-cover w-full h-full" />
+          </div>
+          
+          {/* Side Images (Only if 2 or 3 images) */}
+          {asset.imageUrls.length > 1 && (
+            <div className="hidden md:flex flex-col w-1/3 gap-2 h-full">
+              <div className={`w-full overflow-hidden bg-gray-100 ${asset.imageUrls.length === 2 ? 'h-full rounded-r-2xl' : 'h-1/2 rounded-tr-2xl'}`}>
+                <img src={asset.imageUrls[1]} alt={asset.name} className="object-cover w-full h-full" />
+              </div>
+              {asset.imageUrls.length === 3 && (
+                <div className="h-1/2 w-full overflow-hidden rounded-br-2xl bg-gray-100">
+                  <img src={asset.imageUrls[2]} alt={asset.name} className="object-cover w-full h-full" />
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -74,7 +101,6 @@ export default async function AssetDetailPage({
             <div className="mb-6">
               <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">{asset.name}</h1>
               
-              {/* Real Specs: Category, Neighborhood, Trust */}
               <div className="flex items-center gap-3 text-sm text-gray-600 mb-4">
                 <span className="font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded-md">{asset.category}</span>
                 <span className="text-gray-400">•</span>
@@ -95,7 +121,6 @@ export default async function AssetDetailPage({
 
             <Separator className="my-8" />
 
-            {/* Real Owner Info */}
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">About the owner</h2>
               <div className="flex items-center gap-4">

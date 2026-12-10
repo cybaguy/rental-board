@@ -95,7 +95,8 @@ export const AssetScalarFieldEnum = {
   description: 'description',
   dailyRate: 'dailyRate',
   imageUrls: 'imageUrls',
-  neighborhood: 'neighborhood'
+  neighborhood: 'neighborhood',
+  isActive: 'isActive'
 } as const
 
 export type AssetScalarFieldEnum = (typeof AssetScalarFieldEnum)[keyof typeof AssetScalarFieldEnum]

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { ToggleAssetButton } from "@/components/ToggleAssetButton";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        <h2 className="text-xl font-bold mb-6">Your active listings ({assets.length})</h2>
+        <h2 className="text-xl font-bold mb-6">Your listings ({assets.length})</h2>
 
         {assets.length === 0 ? (
           <div className="text-center py-24 bg-gray-50 rounded-2xl border border-gray-200">
@@ -51,16 +52,25 @@ export default async function DashboardPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
             {assets.map((asset) => (
-              <Link key={asset.id} href={`/assets/${asset.id}`} className="group block">
+              <Link 
+                key={asset.id} 
+                href={`/assets/${asset.id}`} 
+                className={`group block ${!asset.isActive ? 'opacity-60 grayscale' : ''}`}
+              >
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-gray-100 mb-3">
                   <img
                     src={asset.imageUrls[0]}
                     alt={asset.name}
                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                   />
+                  
+                  {/* Status Badge */}
                   <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm">
-                    Your Listing
+                    {asset.isActive ? "Active" : "Delisted"}
                   </div>
+
+                  {/* Toggle Button */}
+                  <ToggleAssetButton assetId={asset.id} isActive={asset.isActive} />
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-900 text-lg leading-tight truncate">{asset.name}</h3>

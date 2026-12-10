@@ -46,7 +46,7 @@ export default async function DashboardRequestsPage({
     where: { asset: { ownerId: userId }, ...statusWhere },
     include: {
       asset: {
-        select: { id: true, name: true, imageUrl: true, dailyRate: true },
+        select: { id: true, name: true, imageUrls: true, dailyRate: true },
       },
       borrower: {
         select: { id: true, name: true, phoneNumber: true },
@@ -223,7 +223,7 @@ export default async function DashboardRequestsPage({
                   <div className="flex gap-4">
                     <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
                       <img
-                        src={rental.asset.imageUrl}
+                        src={rental.asset.imageUrls[0] || "/placeholder.svg"}
                         alt={rental.asset.name}
                         className="w-full h-full object-cover"
                       />

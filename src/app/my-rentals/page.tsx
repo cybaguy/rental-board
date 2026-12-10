@@ -38,8 +38,8 @@ export default async function MyRentalsPage({
     activeFilter === "all"
       ? {}
       : activeFilter === "HISTORY"
-      ? { status: { in: [...HISTORY_STATUSES] } }
-      : { status: activeFilter };
+        ? { status: { in: [...HISTORY_STATUSES] } }
+        : { status: activeFilter };
 
   const rentals = await prisma.rental.findMany({
     where: { borrowerId: userId, ...statusWhere },
@@ -121,17 +121,15 @@ export default async function MyRentalsPage({
                     ? "/my-rentals"
                     : `/my-rentals?status=${f.key}`
                 }
-                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  isActive
+                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${isActive
                     ? "bg-gray-900 text-white"
                     : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
-                }`}
+                  }`}
               >
                 {f.label}
                 <span
-                  className={`ml-2 text-xs ${
-                    isActive ? "text-gray-300" : "text-gray-400"
-                  }`}
+                  className={`ml-2 text-xs ${isActive ? "text-gray-300" : "text-gray-400"
+                    }`}
                 >
                   {count}
                 </span>
@@ -167,7 +165,7 @@ export default async function MyRentalsPage({
                 Math.ceil(
                   (new Date(rental.endDate).getTime() -
                     new Date(rental.startDate).getTime()) /
-                    (1000 * 60 * 60 * 24)
+                  (1000 * 60 * 60 * 24)
                 )
               );
               const total = days * rental.asset.dailyRate;
@@ -191,7 +189,7 @@ export default async function MyRentalsPage({
                 >
                   <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
                     <img
-                      src={rental.asset.imageUrl}
+                      src={rental.asset.imageUrls[0] || "/placeholder.svg"}
                       alt={rental.asset.name}
                       className="w-full h-full object-cover"
                     />

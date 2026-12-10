@@ -42,6 +42,7 @@ export type AssetMinAggregateOutputType = {
   description: string | null
   dailyRate: number | null
   neighborhood: string | null
+  isActive: boolean | null
 }
 
 export type AssetMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type AssetMaxAggregateOutputType = {
   description: string | null
   dailyRate: number | null
   neighborhood: string | null
+  isActive: boolean | null
 }
 
 export type AssetCountAggregateOutputType = {
@@ -63,6 +65,7 @@ export type AssetCountAggregateOutputType = {
   dailyRate: number
   imageUrls: number
   neighborhood: number
+  isActive: number
   _all: number
 }
 
@@ -83,6 +86,7 @@ export type AssetMinAggregateInputType = {
   description?: true
   dailyRate?: true
   neighborhood?: true
+  isActive?: true
 }
 
 export type AssetMaxAggregateInputType = {
@@ -93,6 +97,7 @@ export type AssetMaxAggregateInputType = {
   description?: true
   dailyRate?: true
   neighborhood?: true
+  isActive?: true
 }
 
 export type AssetCountAggregateInputType = {
@@ -104,6 +109,7 @@ export type AssetCountAggregateInputType = {
   dailyRate?: true
   imageUrls?: true
   neighborhood?: true
+  isActive?: true
   _all?: true
 }
 
@@ -202,6 +208,7 @@ export type AssetGroupByOutputType = {
   dailyRate: number
   imageUrls: string[]
   neighborhood: string
+  isActive: boolean
   _count: AssetCountAggregateOutputType | null
   _avg: AssetAvgAggregateOutputType | null
   _sum: AssetSumAggregateOutputType | null
@@ -236,6 +243,7 @@ export type AssetWhereInput = {
   dailyRate?: Prisma.IntFilter<"Asset"> | number
   imageUrls?: Prisma.StringNullableListFilter<"Asset">
   neighborhood?: Prisma.StringFilter<"Asset"> | string
+  isActive?: Prisma.BoolFilter<"Asset"> | boolean
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   rentals?: Prisma.RentalListRelationFilter
 }
@@ -249,6 +257,7 @@ export type AssetOrderByWithRelationInput = {
   dailyRate?: Prisma.SortOrder
   imageUrls?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   rentals?: Prisma.RentalOrderByRelationAggregateInput
 }
@@ -265,6 +274,7 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   dailyRate?: Prisma.IntFilter<"Asset"> | number
   imageUrls?: Prisma.StringNullableListFilter<"Asset">
   neighborhood?: Prisma.StringFilter<"Asset"> | string
+  isActive?: Prisma.BoolFilter<"Asset"> | boolean
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   rentals?: Prisma.RentalListRelationFilter
 }, "id">
@@ -278,6 +288,7 @@ export type AssetOrderByWithAggregationInput = {
   dailyRate?: Prisma.SortOrder
   imageUrls?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   _count?: Prisma.AssetCountOrderByAggregateInput
   _avg?: Prisma.AssetAvgOrderByAggregateInput
   _max?: Prisma.AssetMaxOrderByAggregateInput
@@ -297,6 +308,7 @@ export type AssetScalarWhereWithAggregatesInput = {
   dailyRate?: Prisma.IntWithAggregatesFilter<"Asset"> | number
   imageUrls?: Prisma.StringNullableListFilter<"Asset">
   neighborhood?: Prisma.StringWithAggregatesFilter<"Asset"> | string
+  isActive?: Prisma.BoolWithAggregatesFilter<"Asset"> | boolean
 }
 
 export type AssetCreateInput = {
@@ -307,6 +319,7 @@ export type AssetCreateInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
   owner: Prisma.UserCreateNestedOneWithoutAssetsInput
   rentals?: Prisma.RentalCreateNestedManyWithoutAssetInput
 }
@@ -320,6 +333,7 @@ export type AssetUncheckedCreateInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
   rentals?: Prisma.RentalUncheckedCreateNestedManyWithoutAssetInput
 }
 
@@ -331,6 +345,7 @@ export type AssetUpdateInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutAssetsNestedInput
   rentals?: Prisma.RentalUpdateManyWithoutAssetNestedInput
 }
@@ -344,6 +359,7 @@ export type AssetUncheckedUpdateInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rentals?: Prisma.RentalUncheckedUpdateManyWithoutAssetNestedInput
 }
 
@@ -356,6 +372,7 @@ export type AssetCreateManyInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
 }
 
 export type AssetUpdateManyMutationInput = {
@@ -366,6 +383,7 @@ export type AssetUpdateManyMutationInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AssetUncheckedUpdateManyInput = {
@@ -377,6 +395,7 @@ export type AssetUncheckedUpdateManyInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AssetListRelationFilter = {
@@ -406,6 +425,7 @@ export type AssetCountOrderByAggregateInput = {
   dailyRate?: Prisma.SortOrder
   imageUrls?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type AssetAvgOrderByAggregateInput = {
@@ -420,6 +440,7 @@ export type AssetMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   dailyRate?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type AssetMinOrderByAggregateInput = {
@@ -430,6 +451,7 @@ export type AssetMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   dailyRate?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type AssetSumOrderByAggregateInput = {
@@ -500,6 +522,10 @@ export type AssetUpdateimageUrlsInput = {
   push?: string | string[]
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type AssetCreateNestedOneWithoutRentalsInput = {
   create?: Prisma.XOR<Prisma.AssetCreateWithoutRentalsInput, Prisma.AssetUncheckedCreateWithoutRentalsInput>
   connectOrCreate?: Prisma.AssetCreateOrConnectWithoutRentalsInput
@@ -522,6 +548,7 @@ export type AssetCreateWithoutOwnerInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
   rentals?: Prisma.RentalCreateNestedManyWithoutAssetInput
 }
 
@@ -533,6 +560,7 @@ export type AssetUncheckedCreateWithoutOwnerInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
   rentals?: Prisma.RentalUncheckedCreateNestedManyWithoutAssetInput
 }
 
@@ -574,6 +602,7 @@ export type AssetScalarWhereInput = {
   dailyRate?: Prisma.IntFilter<"Asset"> | number
   imageUrls?: Prisma.StringNullableListFilter<"Asset">
   neighborhood?: Prisma.StringFilter<"Asset"> | string
+  isActive?: Prisma.BoolFilter<"Asset"> | boolean
 }
 
 export type AssetCreateWithoutRentalsInput = {
@@ -584,6 +613,7 @@ export type AssetCreateWithoutRentalsInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
   owner: Prisma.UserCreateNestedOneWithoutAssetsInput
 }
 
@@ -596,6 +626,7 @@ export type AssetUncheckedCreateWithoutRentalsInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
 }
 
 export type AssetCreateOrConnectWithoutRentalsInput = {
@@ -622,6 +653,7 @@ export type AssetUpdateWithoutRentalsInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutAssetsNestedInput
 }
 
@@ -634,6 +666,7 @@ export type AssetUncheckedUpdateWithoutRentalsInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AssetCreateManyOwnerInput = {
@@ -644,6 +677,7 @@ export type AssetCreateManyOwnerInput = {
   dailyRate: number
   imageUrls?: Prisma.AssetCreateimageUrlsInput | string[]
   neighborhood: string
+  isActive?: boolean
 }
 
 export type AssetUpdateWithoutOwnerInput = {
@@ -654,6 +688,7 @@ export type AssetUpdateWithoutOwnerInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rentals?: Prisma.RentalUpdateManyWithoutAssetNestedInput
 }
 
@@ -665,6 +700,7 @@ export type AssetUncheckedUpdateWithoutOwnerInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rentals?: Prisma.RentalUncheckedUpdateManyWithoutAssetNestedInput
 }
 
@@ -676,6 +712,7 @@ export type AssetUncheckedUpdateManyWithoutOwnerInput = {
   dailyRate?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrls?: Prisma.AssetUpdateimageUrlsInput | string[]
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -718,6 +755,7 @@ export type AssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dailyRate?: boolean
   imageUrls?: boolean
   neighborhood?: boolean
+  isActive?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   rentals?: boolean | Prisma.Asset$rentalsArgs<ExtArgs>
   _count?: boolean | Prisma.AssetCountOutputTypeDefaultArgs<ExtArgs>
@@ -732,6 +770,7 @@ export type AssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   dailyRate?: boolean
   imageUrls?: boolean
   neighborhood?: boolean
+  isActive?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["asset"]>
 
@@ -744,6 +783,7 @@ export type AssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   dailyRate?: boolean
   imageUrls?: boolean
   neighborhood?: boolean
+  isActive?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["asset"]>
 
@@ -756,9 +796,10 @@ export type AssetSelectScalar = {
   dailyRate?: boolean
   imageUrls?: boolean
   neighborhood?: boolean
+  isActive?: boolean
 }
 
-export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "name" | "category" | "description" | "dailyRate" | "imageUrls" | "neighborhood", ExtArgs["result"]["asset"]>
+export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "name" | "category" | "description" | "dailyRate" | "imageUrls" | "neighborhood" | "isActive", ExtArgs["result"]["asset"]>
 export type AssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   rentals?: boolean | Prisma.Asset$rentalsArgs<ExtArgs>
@@ -786,6 +827,7 @@ export type $AssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     dailyRate: number
     imageUrls: string[]
     neighborhood: string
+    isActive: boolean
   }, ExtArgs["result"]["asset"]>
   composites: {}
 }
@@ -1219,6 +1261,7 @@ export interface AssetFieldRefs {
   readonly dailyRate: Prisma.FieldRef<"Asset", 'Int'>
   readonly imageUrls: Prisma.FieldRef<"Asset", 'String[]'>
   readonly neighborhood: Prisma.FieldRef<"Asset", 'String'>
+  readonly isActive: Prisma.FieldRef<"Asset", 'Boolean'>
 }
     
 
