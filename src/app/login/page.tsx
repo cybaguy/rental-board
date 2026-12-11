@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import { getServerSession } from "next-auth/next";
+import { redirect } from "next/navigation";
+import { authOptions } from "@/lib/auth";
 import { LoginForm } from "@/components/LoginForm";
 import Link from "next/link";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const session = await getServerSession(authOptions);
+  if (session?.user) redirect("/browse");
+
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl overflow-hidden p-8 sm:p-10 relative">

@@ -1,7 +1,13 @@
+import { getServerSession } from "next-auth/next";
+import { redirect } from "next/navigation";
+import { authOptions } from "@/lib/auth";
 import { RegisterForm } from "@/components/RegisterForm";
 import Link from "next/link";
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const session = await getServerSession(authOptions);
+  if (session?.user) redirect("/browse");
+
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 sm:p-6 py-12">
       <div className="w-full max-w-[480px] bg-white rounded-2xl shadow-xl overflow-hidden p-8 sm:p-10 relative">

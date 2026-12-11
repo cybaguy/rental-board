@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { put } from "@vercel/blob";
 import { NEIGHBORHOODS, CATEGORIES } from "@/lib/constants";
 
 export async function POST(req: Request) {
@@ -33,27 +32,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid category or neighborhood" }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), "public/uploads");
-    await mkdir(uploadDir, { recursive: true });
-
     const imageUrls: string[] = [];
 
     for (const image of images) {
-      // Skip if the file is invalid (no name or zero size)
       if (!image.name || image.name.trim() === "" || image.size === 0) {
         console.error("Skipping invalid file");
         continue;
       }
 
-      const bytes = await image.arrayBuffer();
-      const buffer = Buffer.from(bytes);
       const uniqueFilename = `${Date.now()}-${image.name.replace(/\s/g, "-")}`;
-      const filePath = path.join(uploadDir, uniqueFilename);
-      await writeFile(filePath, buffer);
-      imageUrls.push(`/uploads/${uniqueFilename}`);
+
+      const blob = await put(`assets/${uniqueFilename}`, image, {
+        access: "public",
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+      });
+
+      imageUrls.push(blob.url);
     }
 
-    // If after processing, we have no valid images, reject the request
     if (imageUrls.length === 0) {
       return NextResponse.json({ error: "No valid images were processed" }, { status: 400 });
     }
@@ -65,7 +61,7 @@ export async function POST(req: Request) {
         category,
         description,
         dailyRate,
-        imageUrls, // Now an array
+        imageUrls,
         neighborhood,
       },
     });

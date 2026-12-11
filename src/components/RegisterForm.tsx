@@ -15,7 +15,7 @@ const PHONE_DIGITS: Record<string, { min: number; max: number }> = {
   "+254": { min: 9, max: 9 },
 };
 
-export function RegisterForm({ onSuccess }: { onSuccess?: () => void }) {
+export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void; redirectTo?: string; }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -75,7 +75,7 @@ export function RegisterForm({ onSuccess }: { onSuccess?: () => void }) {
     if (!countryCode) newErrors.country = "Please select your country.";
     if (!stateName) newErrors.state = "Please select your state/region.";
     if (!neighborhood) newErrors.neighborhood = "Please select your neighborhood/city.";
-    
+
     if (!rawPhone) {
       newErrors.phoneNumber = "Phone number is required.";
     } else {
@@ -111,8 +111,13 @@ export function RegisterForm({ onSuccess }: { onSuccess?: () => void }) {
       });
 
       if (res.ok) {
-        if (onSuccess) onSuccess();
-        router.refresh();
+        if (onSuccess) {
+          onSuccess();
+          router.refresh();
+        } else {
+          router.push("/browse");
+          router.refresh();
+        }
       } else {
         const body = await res.json();
         if (body.error?.toLowerCase().includes("email")) setErrors({ email: body.error });

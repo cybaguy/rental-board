@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Get the callbackUrl from the URL, or default to /browse
+  const callbackUrl = searchParams.get("callbackUrl") || "/browse";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,8 +33,15 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       setError(res.error);
       setLoading(false);
     } else {
-      if (onSuccess) onSuccess();
-      router.refresh();
+      if (onSuccess) {
+        // Modal case: close modal, stay on the current page, refresh data
+        onSuccess();
+        router.refresh();
+      } else {
+        // Full page case: navigate to the callback URL
+        router.push(callbackUrl);
+        router.refresh();
+      }
     }
   }
 
@@ -52,7 +63,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
             type="email"
             placeholder="Email"
             required
-            className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+            className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
         </div>
         <div>
@@ -62,7 +73,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
             type="password"
             placeholder="Password"
             required
-            className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+            className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
         </div>
         <button
@@ -77,7 +88,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-600">
           Don't have an account?{" "}
-          <Link href="/register" className="text-[#583cfb] font-bold hover:underline">
+          <Link href={`/register?callbackUrl=${encodeURIComponent(callbackUrl)}`} className="text-[#583cfb] font-bold hover:underline">
             Sign up
           </Link>
         </p>

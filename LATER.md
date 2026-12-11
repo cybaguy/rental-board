@@ -69,6 +69,9 @@
 - [ ] **Insurance partnership** (partner with local insurer for damage coverage)
 
 ---
+- [ ] Weekly cron to delete orphaned blobs (list all blobs, cross-reference with DB, delete orphans)
+- [ ] Add admin panel to allow hard-delete of listings (only for spam/harassment)
+- [ ] Add "Permanently Delete" button to dashboard with strong confirmation modal
 
 ## Project 3-5 Deferred Features
 
