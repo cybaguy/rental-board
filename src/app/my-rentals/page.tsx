@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { CancelRentalButton } from "@/components/CancelRentalButton";
+import { CancelApprovedRentalButton } from "@/components/CancelApprovedRentalButton";
+import { TrustBadge } from "@/components/TrustBadge";
 
 type FilterKey = "all" | "PENDING" | "APPROVED" | "HISTORY";
 
@@ -38,8 +40,8 @@ export default async function MyRentalsPage({
     activeFilter === "all"
       ? {}
       : activeFilter === "HISTORY"
-        ? { status: { in: [...HISTORY_STATUSES] } }
-        : { status: activeFilter };
+      ? { status: { in: [...HISTORY_STATUSES] } }
+      : { status: activeFilter };
 
   const rentals = await prisma.rental.findMany({
     where: { borrowerId: userId, ...statusWhere },
@@ -94,7 +96,9 @@ export default async function MyRentalsPage({
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-8 md:px-6 md:py-12">
       <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
+        
+        {/* FIXED HEADER FOR MOBILE */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">My Rentals</h1>
             <p className="text-gray-600 mt-1">
@@ -103,9 +107,12 @@ export default async function MyRentalsPage({
           </div>
           <Link
             href="/browse"
-            className="text-gray-500 hover:text-gray-900 font-medium"
+            className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-4 py-2.5 rounded-lg transition-colors w-full sm:w-auto shrink-0"
           >
-            ← Browse
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Browse
           </Link>
         </div>
 
@@ -121,15 +128,17 @@ export default async function MyRentalsPage({
                     ? "/my-rentals"
                     : `/my-rentals?status=${f.key}`
                 }
-                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${isActive
+                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive
                     ? "bg-gray-900 text-white"
                     : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
-                  }`}
+                }`}
               >
                 {f.label}
                 <span
-                  className={`ml-2 text-xs ${isActive ? "text-gray-300" : "text-gray-400"
-                    }`}
+                  className={`ml-2 text-xs ${
+                    isActive ? "text-gray-300" : "text-gray-400"
+                  }`}
                 >
                   {count}
                 </span>
@@ -165,7 +174,7 @@ export default async function MyRentalsPage({
                 Math.ceil(
                   (new Date(rental.endDate).getTime() -
                     new Date(rental.startDate).getTime()) /
-                  (1000 * 60 * 60 * 24)
+                    (1000 * 60 * 60 * 24)
                 )
               );
               const total = days * rental.asset.dailyRate;
@@ -196,7 +205,7 @@ export default async function MyRentalsPage({
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start">
+                    <div className="flex justify-between items-start gap-3">
                       <div>
                         <h3 className="font-bold text-gray-900">
                           {rental.asset.name}
@@ -219,11 +228,14 @@ export default async function MyRentalsPage({
                       </div>
                     )}
 
-                    {rental.status === "PENDING" && (
-                      <div className="mt-2">
+                    <div className="mt-2">
+                      {rental.status === "PENDING" && (
                         <CancelRentalButton rentalId={rental.id} />
-                      </div>
-                    )}
+                      )}
+                      {rental.status === "APPROVED" && (
+                        <CancelApprovedRentalButton rentalId={rental.id} />
+                      )}
+                    </div>
                   </div>
                 </div>
               );
