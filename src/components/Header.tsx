@@ -2,10 +2,25 @@
 
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useAuthModal } from "@/context/AuthModalContext";
 
 export function Header() {
   const { data: session, status } = useSession();
+  const pathname = usePathname();
+  const { open } = useAuthModal();
+
+  // On /browse, navigate to the full page. Everywhere else, open modal.
+  const useModalForAuth = pathname !== "/browse";
+
+  function handleAuthClick(e: React.MouseEvent, view: "login" | "register") {
+    if (useModalForAuth) {
+      e.preventDefault();
+      open(view);
+    }
+    // Otherwise, let the Link navigate normally
+  }
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
@@ -43,7 +58,7 @@ export function Header() {
                 {session.user.name}
               </span>
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => signOut({ callbackUrl: "/browse" })}
                 className="text-sm text-gray-600 hover:text-gray-900 font-medium"
               >
                 Log out
@@ -53,12 +68,14 @@ export function Header() {
             <>
               <Link
                 href="/login"
+                onClick={(e) => handleAuthClick(e, "login")}
                 className="text-sm text-gray-600 hover:text-gray-900 font-medium"
               >
                 Log in
               </Link>
               <Link
                 href="/register"
+                onClick={(e) => handleAuthClick(e, "register")}
                 className="text-sm bg-gray-900 text-white px-4 py-1.5 rounded-lg font-medium hover:bg-gray-700"
               >
                 Register

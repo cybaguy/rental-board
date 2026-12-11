@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProviderWrapper } from "@/components/SessionProviderWrapper";
 import { Header } from "@/components/Header";
+import { AuthModalProvider } from "@/context/AuthModalContext";
+import { AuthModalHost } from "@/components/AuthModalHost";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,8 +30,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <SessionProviderWrapper>
-          <Header />
-          {children}
+          <AuthModalProvider>
+            <Header />
+            {children}
+            <AuthModalHost />
+          </AuthModalProvider>
         </SessionProviderWrapper>
       </body>
     </html>
