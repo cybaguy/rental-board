@@ -108,18 +108,18 @@ export default async function BrowsePage({
           <form
             action="/browse"
             method="GET"
-            className="bg-white rounded-full p-2 flex items-center shadow-lg max-w-2xl mx-auto"
+            className="bg-white rounded-full p-1.5 flex items-center shadow-lg max-w-2xl mx-auto w-full"
           >
             <input
               type="text"
               name="q"
               defaultValue={params.q || ""}
-              placeholder="Search for a tool, camera, or tent..."
-              className="flex-1 px-6 py-3 outline-none text-gray-900 bg-transparent rounded-full"
+              placeholder="Search for a tool..."
+              className="flex-1 min-w-0 px-4 py-2 md:px-6 md:py-3 outline-none text-gray-900 bg-transparent rounded-full text-sm md:text-base"
             />
             <button
               type="submit"
-              className="bg-slate-900 text-white px-8 py-3 rounded-full font-semibold hover:bg-slate-800"
+              className="flex-shrink-0 bg-slate-900 text-white px-5 py-2 md:px-8 md:py-3 rounded-full font-semibold hover:bg-slate-800 text-sm md:text-base"
             >
               Search
             </button>

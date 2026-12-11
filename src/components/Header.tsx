@@ -32,7 +32,7 @@ export function Header() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-4">
-          <Link href="/browse" className="text-sm text-gray-600 hover:text-gray-900 font-medium">
+          <Link href="/browse" className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors">
             Browse
           </Link>
 
@@ -40,17 +40,17 @@ export function Header() {
             <span className="text-sm text-gray-400">...</span>
           ) : session?.user ? (
             <>
-              <Link href="/my-rentals" className="text-sm text-gray-600 hover:text-gray-900 font-medium">
+              <Link href="/my-rentals" className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors">
                 My Rentals
               </Link>
-              <Link href="/dashboard" className="text-sm text-gray-600 hover:text-gray-900 font-medium">
+              <Link href="/dashboard" className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors">
                 Dashboard
               </Link>
               <NotificationBell />
               <span className="text-sm text-gray-400">{session.user.name}</span>
               <button
                 onClick={() => signOut({ callbackUrl: "/browse" })}
-                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors cursor-pointer"
               >
                 Log out
               </button>
@@ -60,14 +60,14 @@ export function Header() {
               <Link
                 href="/login"
                 onClick={(e) => handleAuthClick(e, "login")}
-                className="text-sm text-gray-600 hover:text-gray-900 font-medium"
+                className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors"
               >
                 Log in
               </Link>
               <Link
                 href="/register"
                 onClick={(e) => handleAuthClick(e, "register")}
-                className="text-sm bg-gray-900 text-white px-4 py-1.5 rounded-lg font-medium hover:bg-gray-700"
+                className="text-sm bg-gray-900 text-white px-4 py-1.5 rounded-lg font-medium hover:bg-gray-700 transition-colors"
               >
                 Register
               </Link>
@@ -78,7 +78,7 @@ export function Header() {
         {/* Mobile Hamburger */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+          className="md:hidden p-2 text-gray-600 hover:text-gray-900 cursor-pointer"
           aria-label="Menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,60 +93,62 @@ export function Header() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-200 px-4 py-4 space-y-3">
-          <Link
-            href="/browse"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm text-gray-700 font-medium"
-          >
-            Browse
-          </Link>
+        <div className="md:hidden bg-white border-t border-gray-200 absolute w-full left-0 shadow-lg">
+          <div className="px-4 py-2 space-y-1">
+            <Link
+              href="/browse"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+            >
+              Browse
+            </Link>
 
-          {status === "loading" ? null : session?.user ? (
-            <>
-              <Link
-                href="/my-rentals"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-gray-700 font-medium"
-              >
-                My Rentals
-              </Link>
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-gray-700 font-medium"
-              >
-                Dashboard
-              </Link>
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                <span className="text-sm text-gray-500">{session.user.name}</span>
-                <NotificationBell />
-              </div>
-              <button
-                onClick={() => signOut({ callbackUrl: "/browse" })}
-                className="block w-full text-left text-sm text-red-600 font-medium pt-2"
-              >
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-gray-700 font-medium"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm bg-gray-900 text-white px-4 py-2 rounded-lg font-medium text-center"
-              >
-                Register
-              </Link>
-            </>
-          )}
+            {status === "loading" ? null : session?.user ? (
+              <>
+                <Link
+                  href="/my-rentals"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  My Rentals
+                </Link>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <div className="flex items-center justify-between px-3 py-3 mt-1 border-t border-gray-100">
+                  <span className="text-sm text-gray-500">{session.user.name}</span>
+                  <NotificationBell />
+                </div>
+                <button
+                  onClick={() => signOut({ callbackUrl: "/browse" })}
+                  className="block w-full text-left px-3 py-3 rounded-lg text-sm text-red-600 font-medium hover:bg-red-50 transition-colors cursor-pointer"
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 mt-2 bg-gray-900 text-white rounded-lg font-medium text-center hover:bg-gray-700 transition-colors"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>
