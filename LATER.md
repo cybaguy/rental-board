@@ -73,6 +73,8 @@
 - [ ] Add admin panel to allow hard-delete of listings (only for spam/harassment)
 - [ ] Add "Permanently Delete" button to dashboard with strong confirmation modal
 
+Create a reusable <SafeImage> component with built-in onError fallback
+
 ## Project 3-5 Deferred Features
 
 ### Focus Vault (Project 3)

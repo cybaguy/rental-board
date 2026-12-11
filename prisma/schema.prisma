@@ -39,7 +39,8 @@ model Asset {
   dailyRate    Int
   imageUrls    String[]
   neighborhood String
-  isActive     Boolean  @default(true)  // <-- ADD THIS
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())   // ← ADD THIS
   rentals      Rental[]
 }
 

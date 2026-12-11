@@ -26,6 +26,12 @@
 - **Prisma 7 stale client:** After schema changes, always run `rm -rf src/generated/prisma && npx prisma7 generate && rm -rf .next && npm run dev`. The `rm -rf` sequence is required because Turbopack caches the compiled SSR bundle.
 - **Browser extensions inject hydration attributes:** Grammarly, QuillBot, and Quizlet add `data-gr-*`, `data-qb-*` attributes to `<html>` and `<body>`. Silenced with `suppressHydrationWarning` on both tags in `layout.tsx`.
 
+
+### Prisma 7 stale client (recurring)
+After ANY `prisma7 db push` or `db push --force-reset`, the client may not regenerate. Always run:
+```bash
+rm -rf src/generated/prisma && npx prisma7 generate --config ./prisma7.config.ts
+# Then restart dev server
 ---
 
 ## Other Projects (Placeholder)

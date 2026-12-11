@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TrustBadge } from "@/components/TrustBadge";
 import { CATEGORIES } from "@/lib/constants";
 import { LocationFilterPopover } from "@/components/LocationFilterPopover";
+import { SafeImage } from "@/components/SafeImage";
 
 export default async function BrowsePage({
   searchParams,
@@ -41,14 +42,14 @@ export default async function BrowsePage({
   const assets = await prisma.asset.findMany({
     where: query,
     include: { owner: { select: { name: true } } },
-    orderBy: { id: "desc" },
+    orderBy: { createdAt: "desc" },
   });
 
   const activeRequests = userId
     ? await prisma.rental.findMany({
-        where: { borrowerId: userId, status: { in: ["PENDING", "APPROVED"] } },
-        select: { assetId: true, status: true },
-      })
+      where: { borrowerId: userId, status: { in: ["PENDING", "APPROVED"] } },
+      select: { assetId: true, status: true },
+    })
     : [];
   const requestMap = new Map(activeRequests.map((r) => [r.assetId, r.status]));
 
@@ -132,11 +133,10 @@ export default async function BrowsePage({
           {/* All */}
           <Link
             href="/browse"
-            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${
-              !params.category && !params.location
-                ? "bg-slate-900 text-white"
-                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-            }`}
+            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${!params.category && !params.location
+              ? "bg-slate-900 text-white"
+              : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
           >
             All
           </Link>
@@ -146,11 +146,10 @@ export default async function BrowsePage({
             <Link
               key={cat}
               href={buildUrl({ category: params.category === cat ? undefined : cat })}
-              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${
-                params.category === cat
-                  ? "bg-slate-900 text-white"
-                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
+              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${params.category === cat
+                ? "bg-slate-900 text-white"
+                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+                }`}
             >
               {cat}
             </Link>
@@ -174,12 +173,12 @@ export default async function BrowsePage({
             {params.q
               ? `Results for "${params.q}"`
               : params.category && params.location
-              ? `${params.category} in ${params.location}`
-              : params.category
-              ? `${params.category} nearby`
-              : params.location
-              ? `Items in ${params.location}`
-              : "Available nearby"}
+                ? `${params.category} in ${params.location}`
+                : params.category
+                  ? `${params.category} listings`
+                  : params.location
+                    ? `Items in ${params.location}`
+                    : "Available now"}
           </h2>
         </div>
 
@@ -207,8 +206,8 @@ export default async function BrowsePage({
                   className="group block"
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-gray-100 mb-3">
-                    <img
-                      src={asset.imageUrls[0] || "/placeholder.svg"}
+                    <SafeImage
+                      src={asset.imageUrls[0]}
                       alt={asset.name}
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                     />

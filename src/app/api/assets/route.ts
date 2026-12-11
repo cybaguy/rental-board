@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { put } from "@vercel/blob";
-import { NEIGHBORHOODS, CATEGORIES } from "@/lib/constants";
+import { CATEGORIES } from "@/lib/constants";
+import { LOCATIONS } from "@/lib/locations";
 
 export async function POST(req: Request) {
   try {
@@ -18,9 +19,10 @@ export async function POST(req: Request) {
     const description = formData.get("description") as string;
     const dailyRate = parseInt(formData.get("dailyRate") as string);
     const neighborhood = formData.get("neighborhood") as string;
+    const countryCode = formData.get("country") as string;
     const images = formData.getAll("images") as File[];
 
-    if (!name || !category || !description || !dailyRate || !neighborhood || images.length === 0) {
+    if (!name || !category || !description || !dailyRate || !neighborhood || !countryCode || images.length === 0) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
@@ -28,8 +30,29 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Maximum 3 images allowed" }, { status: 400 });
     }
 
-    if (!NEIGHBORHOODS.includes(neighborhood) || !CATEGORIES.includes(category)) {
-      return NextResponse.json({ error: "Invalid category or neighborhood" }, { status: 400 });
+    if (!CATEGORIES.includes(category)) {
+      return NextResponse.json({ error: "Invalid category" }, { status: 400 });
+    }
+
+    // Location validation against LOCATIONS data
+    const country = LOCATIONS.find((c) => c.code === countryCode);
+    if (!country) {
+      return NextResponse.json({ error: "Invalid country code" }, { status: 400 });
+    }
+
+    const parts = neighborhood.split(",").map((p) => p.trim());
+    if (parts.length !== 2) {
+      return NextResponse.json({ error: "Invalid location format" }, { status: 400 });
+    }
+
+    const [cityPart, statePart] = parts;
+    const state = country.states.find((s) => s.name === statePart);
+    if (!state) {
+      return NextResponse.json({ error: `State "${statePart}" not found in ${country.name}` }, { status: 400 });
+    }
+
+    if (!state.cities.includes(cityPart)) {
+      return NextResponse.json({ error: `City "${cityPart}" not found in ${statePart}, ${country.name}` }, { status: 400 });
     }
 
     const imageUrls: string[] = [];
@@ -41,7 +64,6 @@ export async function POST(req: Request) {
       }
 
       const uniqueFilename = `${Date.now()}-${image.name.replace(/\s/g, "-")}`;
-
       const blob = await put(`assets/${uniqueFilename}`, image, {
         access: "public",
         token: process.env.BLOB_READ_WRITE_TOKEN,
