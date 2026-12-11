@@ -91,68 +91,66 @@ export function Header() {
         </button>
       </div>
 
-      {/* Mobile Menu Dropdown - Animated */}
-      <div
-        className={`md:hidden bg-white border-t border-gray-200 absolute w-full left-0 shadow-lg overflow-hidden transition-all duration-300 ease-in-out ${
-          mobileMenuOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="px-4 py-2 space-y-1">
-          <Link
-            href="/browse"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-          >
-            Browse
-          </Link>
+      {/* Mobile Menu Dropdown */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-white border-t border-gray-200 absolute w-full left-0 shadow-lg z-50 max-h-[80vh] overflow-y-auto">
+          <div className="px-4 py-2 space-y-1">
+            <Link
+              href="/browse"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+            >
+              Browse
+            </Link>
 
-          {status === "loading" ? null : session?.user ? (
-            <>
-              <Link
-                href="/my-rentals"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-              >
-                My Rentals
-              </Link>
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-              >
-                Dashboard
-              </Link>
-              <div className="flex items-center justify-between px-3 py-3 mt-1 border-t border-gray-100">
-                <span className="text-sm text-gray-500">{session.user.name}</span>
-                <NotificationBell />
-              </div>
-              <button
-                onClick={() => signOut({ callbackUrl: "/browse" })}
-                className="block w-full text-left px-3 py-3 rounded-lg text-sm text-red-600 font-medium hover:bg-red-50 transition-colors cursor-pointer"
-              >
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-3 mt-2 bg-gray-900 text-white rounded-lg font-medium text-center hover:bg-gray-700 transition-colors"
-              >
-                Register
-              </Link>
-            </>
-          )}
+            {status === "loading" ? null : session?.user ? (
+              <>
+                <Link
+                  href="/my-rentals"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  My Rentals
+                </Link>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <div className="flex items-center justify-between px-3 py-3 mt-1 border-t border-gray-100">
+                  <span className="text-sm text-gray-500">{session.user.name}</span>
+                  <NotificationBell />
+                </div>
+                <button
+                  onClick={() => signOut({ callbackUrl: "/browse" })}
+                  className="block w-full text-left px-3 py-3 rounded-lg text-sm text-red-600 font-medium hover:bg-red-50 transition-colors cursor-pointer"
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 rounded-lg text-sm text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-3 mt-2 bg-gray-900 text-white rounded-lg font-medium text-center hover:bg-gray-700 transition-colors"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

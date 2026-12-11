@@ -34,12 +34,10 @@ export function NotificationBell() {
     }
   }
 
-  // Fetch on mount + on route change (Q1: A)
   useEffect(() => {
     fetchNotifications();
   }, [pathname]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -72,7 +70,7 @@ export function NotificationBell() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative text-gray-600 hover:text-gray-900 p-2"
+        className="relative text-gray-600 hover:text-gray-900 p-2 cursor-pointer"
         aria-label="Notifications"
       >
         <svg
@@ -97,13 +95,13 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-xl z-[100] overflow-hidden">
           <div className="px-4 py-2 border-b border-gray-100 flex justify-between items-center">
             <span className="text-sm font-semibold text-gray-900">Notifications</span>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-xs text-gray-500 hover:text-gray-900"
+                className="text-xs text-gray-500 hover:text-gray-900 cursor-pointer"
               >
                 Mark all as read
               </button>
@@ -118,7 +116,7 @@ export function NotificationBell() {
                 <button
                   key={n.id}
                   onClick={() => handleNotificationClick(n)}
-                  className={`w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-50 last:border-0 ${
+                  className={`w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-50 last:border-0 cursor-pointer ${
                     !n.read ? "bg-blue-50/50" : ""
                   }`}
                 >
