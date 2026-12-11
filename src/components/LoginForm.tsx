@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -11,7 +11,6 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Get the callbackUrl from the URL, or default to /browse
   const callbackUrl = searchParams.get("callbackUrl") || "/browse";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,11 +33,9 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       setLoading(false);
     } else {
       if (onSuccess) {
-        // Modal case: close modal, stay on the current page, refresh data
         onSuccess();
         router.refresh();
       } else {
-        // Full page case: navigate to the callback URL
         router.push(callbackUrl);
         router.refresh();
       }
@@ -88,7 +85,13 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-600">
           Don't have an account?{" "}
-          <Link href={`/register?callbackUrl=${encodeURIComponent(callbackUrl)}`} className="text-[#583cfb] font-bold hover:underline">
+          <Link
+            href={`/register${callbackUrl !== "/browse" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`}
+            onClick={() => {
+              if (onSuccess) onSuccess();
+            }}
+            className="text-[#583cfb] font-bold hover:underline"
+          >
             Sign up
           </Link>
         </p>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
@@ -16,7 +17,9 @@ export default async function RegisterPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </Link>
-        <RegisterForm />
+        <Suspense fallback={<p>Loading...</p>}>
+          <RegisterForm />
+        </Suspense>
       </div>
     </div>
   );

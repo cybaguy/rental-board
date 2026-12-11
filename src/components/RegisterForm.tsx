@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LOCATIONS } from "@/lib/locations";
 
@@ -15,8 +15,11 @@ const PHONE_DIGITS: Record<string, { min: number; max: number }> = {
   "+254": { min: 9, max: 9 },
 };
 
-export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void; redirectTo?: string; }) {
+export function RegisterForm({ onSuccess }: { onSuccess?: () => void }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/browse";
+  
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [countryCode, setCountryCode] = useState("");
@@ -75,7 +78,7 @@ export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void
     if (!countryCode) newErrors.country = "Please select your country.";
     if (!stateName) newErrors.state = "Please select your state/region.";
     if (!neighborhood) newErrors.neighborhood = "Please select your neighborhood/city.";
-
+    
     if (!rawPhone) {
       newErrors.phoneNumber = "Phone number is required.";
     } else {
@@ -115,7 +118,7 @@ export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void
           onSuccess();
           router.refresh();
         } else {
-          router.push("/browse");
+          router.push(callbackUrl);
           router.refresh();
         }
       } else {
@@ -142,38 +145,19 @@ export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label className="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
-          <input
-            name="name"
-            type="text"
-            onChange={() => clearError("name")}
-            placeholder="First and last name"
-            className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.name ? "border-red-500" : "border-gray-300"}`}
-          />
+          <input name="name" type="text" onChange={() => clearError("name")} placeholder="First and last name" className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.name ? "border-red-500" : "border-gray-300"}`} />
           {errors.name && <p className="text-sm text-red-600 mt-1">{errors.name}</p>}
         </div>
 
         <div>
           <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
-          <input
-            name="email"
-            type="email"
-            onChange={() => clearError("email")}
-            placeholder="Email"
-            className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.email ? "border-red-500" : "border-gray-300"}`}
-          />
+          <input name="email" type="email" onChange={() => clearError("email")} placeholder="Email" className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.email ? "border-red-500" : "border-gray-300"}`} />
           {errors.email && <p className="text-sm text-red-600 mt-1">{errors.email}</p>}
         </div>
 
         <div>
           <label className="block text-sm font-bold text-gray-700 mb-1">Password</label>
-          <input
-            name="password"
-            type="password"
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); clearError("password"); }}
-            placeholder="Create a password"
-            className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.password ? "border-red-500" : "border-gray-300"}`}
-          />
+          <input name="password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); clearError("password"); }} placeholder="Create a password" className={`w-full bg-white border rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900 ${errors.password ? "border-red-500" : "border-gray-300"}`} />
           <div className="mt-2 space-y-1 text-xs">
             <p className={hasLength ? "text-green-600" : "text-gray-400"}>{hasLength ? "✓" : "○"} At least 8 characters</p>
             <p className={hasLetter ? "text-green-600" : "text-gray-400"}>{hasLetter ? "✓" : "○"} Contains a letter</p>
@@ -234,7 +218,15 @@ export function RegisterForm({ onSuccess, redirectTo }: { onSuccess?: () => void
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
-          <Link href="/login" className="text-[#583cfb] font-bold hover:underline">Log in</Link>
+          <Link
+            href={`/login${callbackUrl !== "/browse" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`}
+            onClick={() => {
+              if (onSuccess) onSuccess();
+            }}
+            className="text-[#583cfb] font-bold hover:underline"
+          >
+            Log in
+          </Link>
         </p>
       </div>
     </>
