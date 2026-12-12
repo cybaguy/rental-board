@@ -40,8 +40,8 @@ export default async function MyRentalsPage({
     activeFilter === "all"
       ? {}
       : activeFilter === "HISTORY"
-      ? { status: { in: [...HISTORY_STATUSES] } }
-      : { status: activeFilter };
+        ? { status: { in: [...HISTORY_STATUSES] } }
+        : { status: activeFilter };
 
   const rentals = await prisma.rental.findMany({
     where: { borrowerId: userId, ...statusWhere },
@@ -96,7 +96,7 @@ export default async function MyRentalsPage({
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-8 md:px-6 md:py-12">
       <div className="max-w-4xl mx-auto">
-        
+
         {/* FIXED HEADER FOR MOBILE */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
           <div>
@@ -128,17 +128,15 @@ export default async function MyRentalsPage({
                     ? "/my-rentals"
                     : `/my-rentals?status=${f.key}`
                 }
-                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  isActive
+                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${isActive
                     ? "bg-gray-900 text-white"
                     : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
-                }`}
+                  }`}
               >
                 {f.label}
                 <span
-                  className={`ml-2 text-xs ${
-                    isActive ? "text-gray-300" : "text-gray-400"
-                  }`}
+                  className={`ml-2 text-xs ${isActive ? "text-gray-300" : "text-gray-400"
+                    }`}
                 >
                   {count}
                 </span>
@@ -174,7 +172,7 @@ export default async function MyRentalsPage({
                 Math.ceil(
                   (new Date(rental.endDate).getTime() -
                     new Date(rental.startDate).getTime()) /
-                    (1000 * 60 * 60 * 24)
+                  (1000 * 60 * 60 * 24)
                 )
               );
               const total = days * rental.asset.dailyRate;
@@ -232,9 +230,7 @@ export default async function MyRentalsPage({
                       {rental.status === "PENDING" && (
                         <CancelRentalButton rentalId={rental.id} />
                       )}
-                      {rental.status === "APPROVED" && (
-                        <CancelApprovedRentalButton rentalId={rental.id} />
-                      )}
+                      {/* Note: Approved rentals cannot be cancelled by the borrower. They must contact the owner. */}
                     </div>
                   </div>
                 </div>
