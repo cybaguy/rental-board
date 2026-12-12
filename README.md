@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 📸 Screenshots
 
-## Getting Started
+### Desktop Experience (PC)
+| Landing Page | Demo Options | Browse Page |
+| :---: | :---: | :---: |
+| ![Landing](/screenshots/pc/01-landing-page.png) | ![Demo](/screenshots/pc/02-demo-options.png) | ![Browse](/screenshots/pc/03-browse.png) |
 
-First, run the development server:
+| Asset Detail | Incoming Requests | My Rentals | My Listings |
+| :---: | :---: | :---: | :---: |
+| ![Detail](/screenshots/pc/04-asset.png) | ![Requests](/screenshots/pc/05-incoming-requests.png) | ![My Rentals](/screenshots/pc/06-my-rentals.png) | ![Listings](/screenshots/pc/07-my-listings.png) |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Mobile Experience
+| Landing Page | Demo Options | Browse Page | Asset Detail |
+| :---: | :---: | :---: | :---: |
+| ![Mobile Landing](/screenshots/mobile/01-landing-page.jpg) | ![Mobile Demo](/screenshots/mobile/02-demo-options.jpg) | ![Mobile Browse](/screenshots/mobile/03-browse.jpg) | ![Mobile Detail](/screenshots/mobile/04-asset.jpg) |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Incoming Requests | My Rentals | My Listings |
+| :---: | :---: | :---: |
+| ![Mobile Requests](/screenshots/mobile/05-incoming-requests.jpg) | ![Mobile Rentals](/screenshots/mobile/06-my-rentals.jpg) | ![Mobile Listings](/screenshots/mobile/07-my-listings.jpg) |
