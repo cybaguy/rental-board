@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useState } from "react";
+import { ResetDemoButton } from "@/components/ResetDemoButton";
+import { isDemoUser } from "@/lib/demo";
 
 export function Header() {
   const { data: session, status } = useSession();
@@ -22,6 +24,8 @@ export function Header() {
       open(view);
     }
   }
+
+  const isDemo = session?.user ? isDemoUser(session.user.email) : false;
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
@@ -48,6 +52,10 @@ export function Header() {
               </Link>
               <NotificationBell />
               <span className="text-sm text-gray-400">{session.user.name}</span>
+              
+              {/* RESET DEMO BUTTON (Desktop) */}
+              {isDemo && <ResetDemoButton />}
+
               <button
                 onClick={() => signOut({ callbackUrl: "/browse" })}
                 className="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors cursor-pointer"
@@ -123,6 +131,14 @@ export function Header() {
                   <span className="text-sm text-gray-500">{session.user.name}</span>
                   <NotificationBell />
                 </div>
+                
+                {/* RESET DEMO BUTTON (Mobile) */}
+                {isDemo && (
+                  <div className="px-3 py-2">
+                    <ResetDemoButton />
+                  </div>
+                )}
+
                 <button
                   onClick={() => signOut({ callbackUrl: "/browse" })}
                   className="block w-full text-left px-3 py-3 rounded-lg text-sm text-red-600 font-medium hover:bg-red-50 transition-colors cursor-pointer"

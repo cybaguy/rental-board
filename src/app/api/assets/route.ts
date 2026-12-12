@@ -5,12 +5,24 @@ import { prisma } from "@/lib/prisma";
 import { put } from "@vercel/blob";
 import { CATEGORIES } from "@/lib/constants";
 import { LOCATIONS } from "@/lib/locations";
+import { isDemoUser } from "@/lib/demo";
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (isDemoUser(session.user.email)) {
+      const demoAssetCount = await prisma.asset.count({
+        where: { ownerId: (session.user as any).id },
+      });
+      if (demoAssetCount >= 3) {
+        return NextResponse.json(
+          { error: "Demo limit reached: maximum 3 assets allowed" },
+          { status: 400 }
+        );
+      }
     }
 
     const formData = await req.formData();

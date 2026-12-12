@@ -32,6 +32,9 @@ After ANY `prisma7 db push` or `db push --force-reset`, the client may not regen
 ```bash
 rm -rf src/generated/prisma && npx prisma7 generate --config ./prisma7.config.ts
 # Then restart dev server
+
+### Neon cold-start (P1001)
+For seeding and migrations, use the **direct hostname** (no `-pooler`) with `connect_timeout=30`. The pooler adds latency during wake-up. For production runtime, use the pooler with `pgbouncer=true`.
 ---
 
 ## Other Projects (Placeholder)

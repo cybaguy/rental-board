@@ -6,6 +6,7 @@ import { TrustBadge } from "@/components/TrustBadge";
 import { CATEGORIES } from "@/lib/constants";
 import { LocationFilterPopover } from "@/components/LocationFilterPopover";
 import { SafeImage } from "@/components/SafeImage";
+import { isDemoUser } from "@/lib/demo";
 
 export default async function BrowsePage({
   searchParams,
@@ -19,6 +20,14 @@ export default async function BrowsePage({
   const query: any = {
     isActive: true,
   };
+
+  // Demo restriction: demo renters only see demo assets
+  if (session?.user && isDemoUser(session.user.email)) {
+    const lister = await prisma.user.findUnique({ where: { email: "demo-lister@demo.local" } });
+    if (lister) query.ownerId = lister.id;
+  } else if (userId) {
+    query.ownerId = { not: userId };
+  }
 
   if (userId) {
     query.ownerId = { not: userId };
