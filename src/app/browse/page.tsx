@@ -21,23 +21,33 @@ export default async function BrowsePage({
     isActive: true,
   };
 
-  // DEMO ISOLATION LOGIC
-  const isDemo = session?.user ? isDemoUser(session.user.email) : false;
-  
-  if (isDemo) {
-    const lister = await prisma.user.findUnique({ where: { email: "demo-lister@demo.local" } });
-    const renter = await prisma.user.findUnique({ where: { email: "demo-renter@demo.local" } });
+  // Fetch demo user IDs for filtering
+  const demoLister = await prisma.user.findUnique({ 
+    where: { email: "demo-lister@demo.local" },
+    select: { id: true } 
+  });
+  const demoRenter = await prisma.user.findUnique({ 
+    where: { email: "demo-renter@demo.local" },
+    select: { id: true } 
+  });
+
+  const isDemoRenter = session?.user?.email === "demo-renter@demo.local";
+  const isDemoLister = session?.user?.email === "demo-lister@demo.local";
+
+  if (isDemoRenter) {
+    // Demo Renter: ONLY sees Demo Lister's assets
+    query.ownerId = demoLister?.id;
+  } else if (isDemoLister) {
+    // Demo Lister: sees nothing on browse (they are the ones being rented from)
+    query.ownerId = demoRenter?.id;
+  } else {
+    // Real users: don't see their own assets, AND don't see demo assets
+    const excludedIds: string[] = [];
+    if (userId) excludedIds.push(userId);
+    if (demoLister) excludedIds.push(demoLister.id);
+    if (demoRenter) excludedIds.push(demoRenter.id);
     
-    if (session!.user!.email === "demo-renter@demo.local") {
-      // Renter ONLY sees Lister's assets
-      query.ownerId = lister?.id;
-    } else if (session!.user!.email === "demo-lister@demo.local") {
-      // Lister ONLY sees Renter's assets (which don't exist, so empty)
-      query.ownerId = renter?.id; 
-    }
-  } else if (userId) {
-    // Real users don't see their own assets
-    query.ownerId = { not: userId };
+    query.ownerId = { notIn: excludedIds };
   }
 
   // Search & Filter Logic

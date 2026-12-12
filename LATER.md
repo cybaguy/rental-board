@@ -75,6 +75,15 @@
 
 Create a reusable <SafeImage> component with built-in onError fallback
 
+## Rental Board — Demo Feature Future Work
+- [ ] Rate limiting on `/api/demo/reset` (currently no limit — abuse possible)
+- [ ] Show "Demo Mode" badge on demo-created assets in the browse page
+- [ ] Add a "what to try" checklist on the demo dashboard (e.g., "Step 1: Approve a request, Step 2: Mark as returned")
+- [ ] OIDC authentication for Vercel Blob (remove static token)
+- [ ] Real-time notifications (currently pull-based on navigation)
+- [ ] Rate limiting on registration (currently open — spam account risk)
+- [ ] Add `isDemo` boolean to User model (currently uses email domain matching)
+
 ## Project 3-5 Deferred Features
 
 ### Focus Vault (Project 3)
