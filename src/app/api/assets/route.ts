@@ -13,13 +13,22 @@ export async function POST(req: Request) {
     if (!session || !session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // DEMO ISOLATION: Only Lister can create
     if (isDemoUser(session.user.email)) {
+      if (session.user.email !== "demo-lister@demo.local") {
+        return NextResponse.json(
+          { error: "Only Demo Lister can create assets" },
+          { status: 403 }
+        );
+      }
+      
       const demoAssetCount = await prisma.asset.count({
         where: { ownerId: (session.user as any).id },
       });
-      if (demoAssetCount >= 3) {
+      if (demoAssetCount >= 5) {
         return NextResponse.json(
-          { error: "Demo limit reached: maximum 3 assets allowed" },
+          { error: "Demo limit reached: maximum 5 assets allowed" },
           { status: 400 }
         );
       }
@@ -46,7 +55,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid category" }, { status: 400 });
     }
 
-    // Location validation against LOCATIONS data
     const country = LOCATIONS.find((c) => c.code === countryCode);
     if (!country) {
       return NextResponse.json({ error: "Invalid country code" }, { status: 400 });

@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isDemoUser } from "@/lib/demo";
-import bcrypt from "bcryptjs";
 
 export async function POST() {
   try {
@@ -12,12 +11,12 @@ export async function POST() {
       return NextResponse.json({ error: "Not a demo user" }, { status: 403 });
     }
 
-    // Execute the same logic as seed-demo.ts
-    const passwordHash = await bcrypt.hash("demo123", 10);
     const lister = await prisma.user.findUnique({ where: { email: "demo-lister@demo.local" } });
     const renter = await prisma.user.findUnique({ where: { email: "demo-renter@demo.local" } });
 
-    if (!lister || !renter) return NextResponse.json({ error: "Demo accounts missing" }, { status: 500 });
+    if (!lister || !renter) {
+      return NextResponse.json({ error: "Demo accounts not found. Run seed-demo.ts first." }, { status: 500 });
+    }
 
     // Wipe
     await prisma.rental.deleteMany({
@@ -25,7 +24,7 @@ export async function POST() {
     });
     await prisma.asset.deleteMany({ where: { ownerId: lister.id } });
 
-    // Re-seed logic (simplified version of seed-demo)
+    // Re-seed
     const assets = [
       { name: "Demo Power Drill", category: "Tools", description: "18V cordless drill.", dailyRate: 5000, imageUrl: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=600&auto=format&fit=crop" },
       { name: "Demo Camping Tent", category: "Camping", description: "4-person tent.", dailyRate: 3500, imageUrl: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop" },
@@ -35,7 +34,15 @@ export async function POST() {
     const createdAssets = [];
     for (const a of assets) {
       const asset = await prisma.asset.create({
-        data: { ...a, ownerId: lister.id, neighborhood: "Lekki, Lagos", imageUrls: [a.imageUrl] },
+        data: { 
+          name: a.name,
+          category: a.category,
+          description: a.description,
+          dailyRate: a.dailyRate,
+          imageUrls: [a.imageUrl], // Note: plural array
+          ownerId: lister.id, 
+          neighborhood: "Lekki, Lagos",
+        },
       });
       createdAssets.push(asset);
     }
@@ -50,7 +57,7 @@ export async function POST() {
       data: { assetId: createdAssets[1].id, borrowerId: renter.id, startDate: new Date(now.getTime() - 1 * day), endDate: new Date(now.getTime() + 2 * day), status: "APPROVED" },
     });
 
-    return NextResponse.json({ success: true, message: "Demo reset successful" });
+    return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Demo reset failed:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

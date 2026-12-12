@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isDemoUser } from "@/lib/demo";
 
 export async function POST(req: Request) {
   try {
@@ -10,6 +11,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = (session.user as any).id as string;
+
+    // DEMO ISOLATION: Lister cannot rent
+    if (session.user.email === "demo-lister@demo.local") {
+      return NextResponse.json(
+        { error: "Demo Lister cannot make rental requests" },
+        { status: 403 }
+      );
+    }
 
     let body: { assetId?: string; startDate?: string; endDate?: string };
     try {
@@ -47,7 +56,7 @@ export async function POST(req: Request) {
 
     const asset = await prisma.asset.findUnique({
       where: { id: assetId },
-      include: { owner: { select: { id: true, name: true } } },
+      include: { owner: { select: { id: true, name: true, email: true } } },
     });
 
     if (!asset) {
@@ -60,9 +69,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // --- OVERLAP CHECKS ---
+    // DEMO ISOLATION: Renter can only rent from Lister
+    if (session.user.email === "demo-renter@demo.local") {
+      if (asset.owner.email !== "demo-lister@demo.local") {
+        return NextResponse.json(
+          { error: "Demo Renter can only request Demo Lister's assets" },
+          { status: 403 }
+        );
+      }
+    }
 
-    // Check 1: Any user has an APPROVED rental for these dates
+    // --- OVERLAP CHECKS ---
     const approvedConflict = await prisma.rental.count({
       where: {
         assetId,
@@ -78,8 +95,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check 2: SAME USER already has an active PENDING or APPROVED request
-    // for these overlapping dates (prevents duplicate submissions)
     const ownActiveConflict = await prisma.rental.count({
       where: {
         assetId,
@@ -97,7 +112,6 @@ export async function POST(req: Request) {
     }
 
     // --- CREATE RENTAL ---
-
     const rental = await prisma.rental.create({
       data: {
         assetId,

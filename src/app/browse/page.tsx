@@ -21,32 +21,34 @@ export default async function BrowsePage({
     isActive: true,
   };
 
-  // Demo restriction: demo renters only see demo assets
-  if (session?.user && isDemoUser(session.user.email)) {
+  // DEMO ISOLATION LOGIC
+  const isDemo = session?.user ? isDemoUser(session.user.email) : false;
+  
+  if (isDemo) {
     const lister = await prisma.user.findUnique({ where: { email: "demo-lister@demo.local" } });
-    if (lister) query.ownerId = lister.id;
+    const renter = await prisma.user.findUnique({ where: { email: "demo-renter@demo.local" } });
+    
+    if (session!.user!.email === "demo-renter@demo.local") {
+      // Renter ONLY sees Lister's assets
+      query.ownerId = lister?.id;
+    } else if (session!.user!.email === "demo-lister@demo.local") {
+      // Lister ONLY sees Renter's assets (which don't exist, so empty)
+      query.ownerId = renter?.id; 
+    }
   } else if (userId) {
+    // Real users don't see their own assets
     query.ownerId = { not: userId };
   }
 
-  if (userId) {
-    query.ownerId = { not: userId };
-  }
-
+  // Search & Filter Logic
   if (params.q) {
     query.OR = [
       { name: { contains: params.q, mode: "insensitive" } },
       { description: { contains: params.q, mode: "insensitive" } },
     ];
   }
-
-  if (params.category) {
-    query.category = params.category;
-  }
-
-  if (params.location) {
-    query.neighborhood = { contains: params.location, mode: "insensitive" };
-  }
+  if (params.category) query.category = params.category;
+  if (params.location) query.neighborhood = { contains: params.location, mode: "insensitive" };
 
   const assets = await prisma.asset.findMany({
     where: query,
@@ -56,9 +58,9 @@ export default async function BrowsePage({
 
   const activeRequests = userId
     ? await prisma.rental.findMany({
-      where: { borrowerId: userId, status: { in: ["PENDING", "APPROVED"] } },
-      select: { assetId: true, status: true },
-    })
+        where: { borrowerId: userId, status: { in: ["PENDING", "APPROVED"] } },
+        select: { assetId: true, status: true },
+      })
     : [];
   const requestMap = new Map(activeRequests.map((r) => [r.assetId, r.status]));
 
@@ -93,7 +95,6 @@ export default async function BrowsePage({
     }
   }
 
-  // Build the base URL for preserving filters
   function buildUrl(overrides: Record<string, string | undefined>) {
     const newParams = new URLSearchParams();
     if (params.q) newParams.set("q", params.q);
@@ -137,34 +138,32 @@ export default async function BrowsePage({
       </section>
 
       <main className="max-w-7xl mx-auto px-4 md:px-6 py-12">
-        {/* Unified Filter Chips Row */}
         <div className="flex gap-3 overflow-x-auto pb-6 mb-8 scrollbar-hide">
-          {/* All */}
           <Link
             href="/browse"
-            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${!params.category && !params.location
-              ? "bg-slate-900 text-white"
-              : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
+            className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${
+              !params.category && !params.location
+                ? "bg-slate-900 text-white"
+                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+            }`}
           >
             All
           </Link>
 
-          {/* Categories */}
           {CATEGORIES.map((cat) => (
             <Link
               key={cat}
               href={buildUrl({ category: params.category === cat ? undefined : cat })}
-              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${params.category === cat
-                ? "bg-slate-900 text-white"
-                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-                }`}
+              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap ${
+                params.category === cat
+                  ? "bg-slate-900 text-white"
+                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
             >
               {cat}
             </Link>
           ))}
 
-          {/* Location filter */}
           {params.location ? (
             <Link
               href={buildUrl({ location: undefined })}
@@ -182,12 +181,12 @@ export default async function BrowsePage({
             {params.q
               ? `Results for "${params.q}"`
               : params.category && params.location
-                ? `${params.category} in ${params.location}`
-                : params.category
-                  ? `${params.category} listings`
-                  : params.location
-                    ? `Items in ${params.location}`
-                    : "Available now"}
+              ? `${params.category} in ${params.location}`
+              : params.category
+              ? `${params.category} listings`
+              : params.location
+              ? `Items in ${params.location}`
+              : "Available now"}
           </h2>
         </div>
 
@@ -206,8 +205,7 @@ export default async function BrowsePage({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
             {assets.map((asset) => {
-              const stats =
-                ownerStats.get(asset.ownerId) || { completed: 0, total: 0 };
+              const stats = ownerStats.get(asset.ownerId) || { completed: 0, total: 0 };
               return (
                 <Link
                   key={asset.id}
